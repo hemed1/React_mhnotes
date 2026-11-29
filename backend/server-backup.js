@@ -51,15 +51,15 @@ cron.schedule("*/1 * * * *", async () =>
     // Convert string dates or string numbers safely into milliseconds
     //const dueTime = new Date(reminder.scheduledTime).getTime();
 
-    const snapshot = await remindersRef.orderByChild("scheduledTime").endAt(now);     //.once("value");
+    const snapshot = await remindersRef.orderByChild("scheduledTime").endAt(now).once("value");
     // // Read all reminders directly to inspect what is inside
     // const snapshot = await remindersRef.once("value");
 
-    // if (!snapshot.exists()) 
-    // {
-    //   //console.log("No pending reminders due at this time.");
-    //   return;
-    // }
+    if (!snapshot.exists()) 
+    {
+      //console.log("No pending reminders due at this time.");
+      return;
+    }
 
     const data = snapshot.val();
     

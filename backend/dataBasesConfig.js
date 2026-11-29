@@ -2,7 +2,7 @@
 //import firebase from 'firebase'
 
 
-export const dataBasesConfigList =
+//const dataBasesConfigList =
 [
 
    {
@@ -19,27 +19,29 @@ export const dataBasesConfigList =
    },
 
    {
-      apiKey: "AIzaSyCPNLCcsZEbkkRlbZRqvXWeT2mTHiGmzDc",
-      authDomain: "mh-meir-movies.firebaseapp.com",
-      databaseURL: "https://mh-meir-movies-default-rtdb.firebaseio.com",
-      projectId: "mh-meir-movies",
-      storageBucket: "mh-meir-movies.firebasestorage.app",
-      messagingSenderId: "862575476926",
-      appId: "1:862575476926:web:639ae3e4988ebbf0491eef",
-      measurementId: "G-F4NRXJ854S",
-      email: "hemedmeir@gmail.com"
+      "apiKey": "AIzaSyCPNLCcsZEbkkRlbZRqvXWeT2mTHiGmzDc",
+      "authDomain": "mh-meir-movies.firebaseapp.com",
+      "databaseURL": "https://mh-meir-movies-default-rtdb.firebaseio.com",
+      "projectId": "mh-meir-movies",
+      "storageBucket": "mh-meir-movies.firebasestorage.app",
+      "messagingSenderId": "862575476926",
+      "appId": "1:862575476926:web:639ae3e4988ebbf0491eef",
+      "measurementId": "G-F4NRXJ854S",
+      "email": "hemedmeir@gmail.com",
+      "vapiKey": "BLJIudWmdBnQqwbTLDkTo-aD-GpxdlSWpylY2Kb5JJCcHCVVKXfs207cxojDLh0jk2bdOlJt_xHhHw2wYCypdHI"
    },
 
    {
-      apiKey: "AIzaSyCPNLCcsZEbkkRlbZRqvXWeT2mTHiGmzDc",
-      authDomain: "zuzut-mhnotes.firebaseapp.com",
-      databaseURL: "https://zuzut-mhnotes-default-rtdb.firebaseio.com",
-      projectId: "zuzut-mhnotes",
-      storageBucket: "zuzut-mhnotes.firebasestorage.app",
-      messagingSenderId: "862575476926",
-      appId: "1:862575476926:web:639ae3e4988ebbf0491eef",
-      measurementId: "G-F4NRXJ854S",
-      email: "netanelzu@gmail.com"
+      "apiKey": "AIzaSyCPNLCcsZEbkkRlbZRqvXWeT2mTHiGmzDc",
+      "authDomain": "zuzut-mhnotes.firebaseapp.com",
+      "databaseURL": "https://zuzut-mhnotes-default-rtdb.firebaseio.com",
+      "projectId": "zuzut-mhnotes",
+      "storageBucket": "zuzut-mhnotes.firebasestorage.app",
+      "messagingSenderId": "862575476926",
+      "appId": "1:862575476926:web:639ae3e4988ebbf0491eef",
+      "measurementId": "G-F4NRXJ854S",
+      "email": "netanelzu@gmail.com",
+      "vapiKey": "BFDk3yh1VqpstJD6XeRWLud9JmbxkeKgp3Cqjj1P-ugb3dcvIKUZVtGXF1MXN-6JXOlq3TcAEBxjjR_QtIVQj2E",
    },
  
    {

@@ -145,7 +145,7 @@ module.exports = async function handler(req, res)
 
         const remindersRef = db.ref("TBL_Reminders");
 
-        const snapshot = await remindersRef.orderByChild("scheduledTime").endAt(now).once("value");
+        const snapshot = await remindersRef.orderByChild("scheduledTime").endAt(now);   //.once("value");
 
         if (!snapshot.exists()) 
         {

@@ -147,11 +147,11 @@ module.exports = async function handler(req, res)
 
         const snapshot = await remindersRef.orderByChild("scheduledTime").endAt(now);   //.once("value");
 
-        if (!snapshot.exists()) 
-        {
-          results.push({ url, sent: 0 });
-          continue;
-        }
+        // if (!snapshot.exists()) 
+        // {
+        //   results.push({ url, sent: 0 });
+        //   continue;
+        // }
 
         const data = snapshot.val();
         console.log("After search records, find "+ Object.keys(data).length.toString() + "records");

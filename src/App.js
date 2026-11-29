@@ -51,14 +51,15 @@ const newRowId = () => `row-${Date.now()}-${rowCounter++}`;
 // const firebaseConfig = FirebaseHandle.DataBasesConfigList[0];
 // let app ;  //= initializeApp(firebaseConfig);
 // let database; // = getDatabase(app);
-
+var appVersion = "";
 var isAddFromThisDevice = true;
 var notifierRef;
 
 
 
-export default function App( {dbData} )
+export default function App(/*  {dbData} */ )
 {
+  const dbData = {'dataNotes': dataNotes, 'dataBaseTable': dataBaseTable, 'dataChilds': dataChilds, 'dataListTypes': dataListTypes, 'dataStatuses': dataStatuses, 'dataSubject': dataSubject};
   const [selectedItem, setSelectedItem] = useState(null);
   //const [isWindowOpen, setIsWindowOpen] = useState(false);
   const [data, setData] = useState(dbData);
@@ -73,14 +74,17 @@ export default function App( {dbData} )
 
   const [token, setToken] = useState("");
   
-  
-  dataNotes = data['dataNotes'];
-  dataChilds = data['dataChilds'];
-  dataListTypes = data['dataListTypes'];
-  dataStatuses = data['dataStatuses'];
-  dataSubject = data['dataSubject'];
-  dataBaseTable = data['dataBaseTable'];
-  
+  if (data !== null)
+  {
+    dataNotes = data['dataNotes'];
+    dataChilds = data['dataChilds'];
+    dataListTypes = data['dataListTypes'];
+    dataStatuses = data['dataStatuses'];
+    dataSubject = data['dataSubject'];
+    dataBaseTable = data['dataBaseTable'];
+  }
+
+
   f_dataBaseIndex = FirebaseHandle.dataBaseIndex;
 
   
@@ -354,6 +358,8 @@ export default function App( {dbData} )
     // app = initializeApp(firebaseConfig);
     // database = getDatabase(app);
 
+    appVersion = Globals.getVersionNumber();
+
     return dataNotes;
   }
 
@@ -390,7 +396,7 @@ export default function App( {dbData} )
     
     dataSubject = sortedList;
     const newList = {...data, dataSubject: dataSubject }
-    dbData = newList;
+    
     setData(newList);
 
     setSelectedItem(null);
@@ -492,8 +498,6 @@ export default function App( {dbData} )
         newList = {...data, dataNotes: newData }
     }
     
-
-    dbData = newList;
     setData(newList);
 
     return newData;
@@ -852,7 +856,7 @@ export default function App( {dbData} )
     {
       await getData();
     
-      dbData = {'dataNotes': dataNotes, 'dataBaseTable': dataBaseTable, 'dataChilds': dataChilds, 'dataListTypes': dataListTypes, 'dataStatuses': dataStatuses, 'dataSubject': dataSubject};
+      const dbData = {'dataNotes': dataNotes, 'dataBaseTable': dataBaseTable, 'dataChilds': dataChilds, 'dataListTypes': dataListTypes, 'dataStatuses': dataStatuses, 'dataSubject': dataSubject};
       setData(dbData);
       
       isAddFromThisDevice = true;
@@ -927,7 +931,8 @@ export default function App( {dbData} )
                         bottom: '0', left: '0', width: '100%', height: '31px', backgroundColor: '#c8c8cd', fontSize: '17px', textAlign: 'left', direction: 'ltr', paddingTop: '7px'}}>
 
           <p style={{margin: '0', paddingLeft: '30px', textAlign: 'left'}}>© 2024 Hemed. All rights reserved.</p>
-          <p style={{textAlign: 'center'}}>Version: <span style={{color: 'white'}}>{FirebaseHandle.appVersion}</span></p>
+          
+          <p style={{textAlign: 'center'}}>Version: <span style={{color: 'white'}}>{appVersion}</span></p>
           {/* <p style={{color: 'white', direction: 'rtl', textAlign: 'right', fontSize: '20px', paddingRight: '30px'}}>
               <span>מס׳ פריטים:</span>  
               &nbsp;
@@ -1206,10 +1211,6 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
         case listTypesEn.Recipe:
         case listTypesEn.ShopList:
           result = (record.ListTypeID === item.value);
-          if (result)
-          {
-            return true;
-          }
           break;
 
         default:

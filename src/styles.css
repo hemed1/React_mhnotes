@@ -156,8 +156,8 @@ textarea::placeholder {
 input, select, textarea {
   /* padding: 0.8rem; */
   /* border: 0px solid rgb(43, 41, 41); */
-  border-radius: 5px;
-  height: 35px;
+  border-radius: 7px;
+  height: 36px;
   padding-left: 5px;
   padding-right: 5px;
   color: rgb(45, 45, 48);

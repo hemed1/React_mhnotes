@@ -1263,3 +1263,39 @@ export async function mapToLookupObject(tableName, idFieldName = "ID", descField
 
   return ( result );
 }
+
+export async function getFileContent( fileName ) 
+{
+  var response = await fetch("/" + fileName);
+
+  if (!response.ok) 
+  {
+    return "";
+    //throw new Error(`Failed to load launch.json: ${response.statusText}`);
+  }
+
+  var data = await response.json();
+  
+
+  return data;
+}
+
+export async function getVersionNumber( ) 
+{
+  var result="";
+
+  var json = await getFileContent( "launch.json" );
+  
+  if (json==="")
+  {
+    return;
+  }
+  
+  if (json['version'] !== null)
+  {
+    result = json['version']; 
+  }
+
+
+  return result;
+}

@@ -145,24 +145,25 @@ module.exports = async function handler(req, res)
 
         const remindersRef = db.ref("TBL_Reminders");
 
-        const snapshot = await remindersRef.orderByChild("scheduledTime").endAt(now);   //.once("value");
+        const snapshot = await remindersRef.orderByChild("scheduledTime").endAt(now).once("value");
 
-        var dataItems = [];
-        snapshot.forEach( (childSnapshot) => 
-                                      {
-                                        var record = childSnapshot.val();
-                                        //const tmp = [...dataItems, record];
-                                        //dataItems = tmp;
-                                        dataItems.push( record );
-                                      }
-        );
-        // if (!snapshot.exists()) 
-        // {
-        //   results.push({ url, sent: 0 });
-        //   continue;
-        // }
+        // var dataItems = [];
+        // snapshot.forEach( (childSnapshot) => 
+        //                               {
+        //                                 var record = childSnapshot.val();
+        //                                 //const tmp = [...dataItems, record];
+        //                                 //dataItems = tmp;
+        //                                 dataItems.push( record );
+        //                               }
+        // );
 
-        const data = dataItems;     //snapshot.val();
+        if (!snapshot.exists()) 
+        {
+          results.push({ url, sent: 0 });
+          continue;
+        }
+
+        const data = snapshot.val();      // dataItems
         console.log("After search records, find "+ Object.keys(data).length.toString() + "records");
         
         let sentCount = 0;

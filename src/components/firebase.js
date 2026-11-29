@@ -3,11 +3,11 @@
 
 // src/firebase.js
 import { initializeApp, getApps, getApp, deleteApp } from "firebase/app";
-import { getDatabase, ref, onValue, update, set, get, push, remove, query, orderByChild, equalTo, enableLogging } from "firebase/database";
+import { getDatabase, ref, onValue, update, set, get, push, remove, query, orderByChild, equalTo, startAt, endAt, enableLogging } from "firebase/database";
 import { getMessaging, getToken/* , onMessage */ } from "firebase/messaging";
 import  * as FirebaseConfig from './dataBasesConfig.js';
 import { useEffect, useState } from 'react';
-import { dateSetFormatLatin }  from '../globals.js';
+import { dateSetFormatLatin, getFileContent }  from '../globals.js';
 import * as Globals from '../globals.js';
 import './AuthenticationStyle.css';
 //import { exp } from 'firebase/firestore/pipelines';
@@ -43,7 +43,6 @@ var firebaseConfig = {};
 var funcWhenUpdate = null;
 var app;
 export var database;
-export var appVersion = '2.3.3';
 var isUpdatingInInsertMode = false;
 export var  messaging;
 export var G_UserID = 0;
@@ -100,30 +99,22 @@ export async function Init()
 /// Fetch the JSON file directly using standard JavaScript fetch
 export async function getDatabaseIndexFromFile( fileName ) 
 {
-  var result = null;
-
-  var response = await fetch("/" + fileName);
-
-  if (!response.ok) 
+  var json = await getFileContent( fileName );
+  
+  if (json==="")
   {
-    return null;
-    //throw new Error(`Failed to load launch.json: ${response.statusText}`);
+    return;
   }
 
-  var obj = await response.json();
-  if (obj['DatabaselistIndex'] !== null)
+  if (json['DatabaselistIndex'] !== null)
   {
-    result = Number(obj.DatabaselistIndex); 
-  }
-
-  if (obj['version'] !== null)
-  {
-    appVersion = obj['version']; 
+    result = Number(json.DatabaselistIndex); 
   }
 
 
   return result;
 }
+
 
 
 
@@ -328,8 +319,18 @@ export async function GetTableDataSync( tableName )
 }
 
 /// Firebase's real-time Sync method (onValue)
+// Operators Used with orderByChild
+// Once you sort a query with orderByChild, you can chain it with range, equality, and limit operators:
+// Operator	Purpose	Example
+// equalTo(value, key?)	Matches items where the child value equals value.	equalTo('active')
+// startAt(value, key?)	Matches items greater than or equal to value (inclusive).	startAt(18)
+// startAfter(value, key?)	Matches items strictly greater than value (exclusive).	startAfter(18)
+// endAt(value, key?)	Matches items less than or equal to value (inclusive).	endAt(65)
+// endBefore(value, key?)	Matches items strictly less than value (exclusive).	endBefore(65)
+// limitToFirst(limit)	Returns the first N items from the sorted result.	limitToFirst(10)
+// limitToLast(limit)	Returns the last N items from the sorted result.	limitToLast(10)
 /// DON'T Use async/await call tyhis func
-export function GetQueryAsync(tableName, fieldName, fieldValue) 
+export function GetQueryAsync(tableName, fieldName, operator, fieldValue1, fieldValue2) 
 {
   const [data, setData] = useState([]);
   const [loading/* , setLoading */] = useState(true);
@@ -338,21 +339,45 @@ export function GetQueryAsync(tableName, fieldName, fieldValue)
   // Like Using{} in C#, Clean the function
   useEffect(() => 
   {
-    const itemsRef = ref(database, tableName);
+    const dataRef = ref(database, tableName);
     
+    // 2. Build the query (Filtering items where status equals "active")
     var filteredQuery;
-    if (fieldName !== null && fieldValue !==null)
+    if (operator==="=" && fieldName !== null && fieldValue1 && !fieldValue2)
     {
-      // 2. Build the query (Filtering items where status equals "active")
+      if (operator==="=")
+      {
+        filteredQuery = query(
+                          dataRef, 
+                          orderByChild(fieldName), 
+                          equalTo(fieldValue1));
+      }
+    }
+    else if (operator==="<>" && fieldName !== null && fieldValue1 && fieldValue2)
+    {
       filteredQuery = query(
-                        itemsRef, 
+                        dataRef, 
                         orderByChild(fieldName), 
-                        equalTo(fieldValue)
-                      );
+                        startAt(fieldValue1),
+                        endAt(fieldValue2));
+    }
+    else if (operator==="<>" && fieldName !== null && !fieldValue1 && fieldValue2)
+    {
+      filteredQuery = query(
+                        dataRef, 
+                        orderByChild(fieldName), 
+                        endAt(fieldValue1));
+    }
+    else if (operator==="<>" && fieldName !== null && fieldValue1 && !fieldValue2)
+    {
+      filteredQuery = query(
+                        dataRef, 
+                        orderByChild(fieldName), 
+                        startAt(fieldValue1));
     }
     else
     {
-      filteredQuery = itemsRef;
+      filteredQuery = dataRef;
     }
     
 
@@ -383,7 +408,7 @@ export function GetQueryAsync(tableName, fieldName, fieldValue)
     // Execute the Function var
     return () => firebaseData();
 
-  }, [tableName, fieldName, fieldValue]);
+  }, [tableName, fieldName, operator, fieldValue1, fieldValue2]);
 
 
   if (loading) return <p>Loading...</p>;
@@ -393,8 +418,19 @@ export function GetQueryAsync(tableName, fieldName, fieldValue)
 }
 
 /// Sync One-Time Fetching - Use get() method.
+// Operators Used with orderByChild
+// Once you sort a query with orderByChild, you can chain it with range, equality, and limit operators:
+// Operator	Purpose	Example
+// equalTo(value, key?)	Matches items where the child value equals value.	equalTo('active')
+// startAt(value, key?)	Matches items greater than or equal to value (inclusive).	startAt(18)
+// startAfter(value, key?)	Matches items strictly greater than value (exclusive).	startAfter(18)
+// endAt(value, key?)	Matches items less than or equal to value (inclusive).	endAt(65)
+// endBefore(value, key?)	Matches items strictly less than value (exclusive).	endBefore(65)
+// limitToFirst(limit)	Returns the first N items from the sorted result.	limitToFirst(10)
+// limitToLast(limit)	Returns the last N items from the sorted result.	limitToLast(10)
+/// DON'T Use async/await call tyhis func
 /// Use async/await call this func
-export async function GetQuerySync( tableName, fieldName, fieldValue ) 
+export async function GetQuerySync( tableName, fieldName, fieldValue1, operator = "=", fieldValue2)  
 {
   // const [data, setData] = useState([]);
   // const [loading, setLoading] = useState(true);
@@ -402,20 +438,44 @@ export async function GetQuerySync( tableName, fieldName, fieldValue )
 
 
 
-
   try 
   {
     const dataRef = ref(database, tableName);
     
+    
+    // 2. Build the query (Filtering items where status equals "active")
     var filteredQuery;
-    if (fieldName !== null && fieldValue !==null)
+    if (operator==="=" && fieldName !== null && fieldValue1 && !fieldValue2)
     {
-      // 2. Build the query (Filtering items where status equals "active")
+      if (operator==="=")
+      {
+        filteredQuery = query(
+                          dataRef, 
+                          orderByChild(fieldName), 
+                          equalTo(fieldValue1));
+      }
+    }
+    else if (operator==="<>" && fieldName !== null && fieldValue1 && fieldValue2)
+    {
       filteredQuery = query(
                         dataRef, 
                         orderByChild(fieldName), 
-                        equalTo(fieldValue)
-                      );
+                        startAt(fieldValue1),
+                        endAt(fieldValue2));
+    }
+    else if (operator==="<>" && fieldName !== null && !fieldValue1 && fieldValue2)
+    {
+      filteredQuery = query(
+                        dataRef, 
+                        orderByChild(fieldName), 
+                        endAt(fieldValue1));
+    }
+    else if (operator==="<>" && fieldName !== null && fieldValue1 && !fieldValue2)
+    {
+      filteredQuery = query(
+                        dataRef, 
+                        orderByChild(fieldName), 
+                        startAt(fieldValue1));
     }
     else
     {
@@ -483,11 +543,8 @@ export async function InsertRecord( tableName, values )
     .then( (snapshot) => 
           {
             result = snapshot.key;
-            if (values["FirebaseID"] !== null && values["FirebaseID"] !== undefined)
-            {
-                values["FirebaseID"] = snapshot.key;
-            }
-            if (values["id"] !== null && values["id"] !== undefined)
+            values["FirebaseID"] = snapshot.key;
+            if (values["id"] !== undefined)
             {
                 values["id"] = snapshot.key;
             }

@@ -27,7 +27,8 @@ export const dataBasesConfigList =
       messagingSenderId: "862575476926",
       appId: "1:862575476926:web:639ae3e4988ebbf0491eef",
       measurementId: "G-F4NRXJ854S",
-      email: "hemedmeir@gmail.com"
+      email: "hemedmeir@gmail.com",
+      vapiKey: "BLJIudWmdBnQqwbTLDkTo-aD-GpxdlSWpylY2Kb5JJCcHCVVKXfs207cxojDLh0jk2bdOlJt_xHhHw2wYCypdHI"
    },
 
    {
@@ -39,7 +40,8 @@ export const dataBasesConfigList =
       messagingSenderId: "862575476926",
       appId: "1:862575476926:web:639ae3e4988ebbf0491eef",
       measurementId: "G-F4NRXJ854S",
-      email: "netanelzu@gmail.com"
+      email: "netanelzu@gmail.com",
+      vapiKey: "BFDk3yh1VqpstJD6XeRWLud9JmbxkeKgp3Cqjj1P-ugb3dcvIKUZVtGXF1MXN-6JXOlq3TcAEBxjjR_QtIVQj2E",
    },
  
    {

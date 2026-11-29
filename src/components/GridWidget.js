@@ -33,6 +33,7 @@ export function GridWidget( {data, title, tableName, arrayColumns,
       if (column['isSum'] !== undefined)
       {
          column['isSum'] = 0;
+         column['isSum'] = Number(column['isSum']);
       }
    }
 
@@ -86,23 +87,24 @@ export function GridWidget( {data, title, tableName, arrayColumns,
                                  }
 
                               case 'date':
-                                 // if (sortDirection === 'asc')
-                                 // {
-                                 //    return [...dataItems].sort((a, b) =>    
-                                 //             (new Date(String(a[sortFieldName]).substring(0, 16).replace('T', ', ').replace(', ', ' ')))
-                                 //             - 
-                                 //             (new Date(String(b[sortFieldName]).substring(0, 16).replace('T', ', ').replace(', ', ' '))) 
-                                 //          );
-                                 // }
-                                 // else
-                                 // {
-                                 //    return [...dataItems].sort((a, b) =>                
-                                 //             (new Date(String(b[sortFieldName]).substring(0, 16).replace('T', ', ').replace(', ', ' ')))
-                                 //             - 
-                                 //             (new Date(String(a[sortFieldName]).substring(0, 16).replace('T', ', ').replace(', ', ' '))) 
-                                 //          );
-                                 // }
-                                 break;
+                                 if (sortDirection === 'asc')
+                                 {
+                                    return [...dataItems].sort((a, b) =>    
+                                             (
+                                             (String(a[sortFieldName])!=="" ? String(a[sortFieldName]) : "")
+                                             .localeCompare
+                                             (String(b[sortFieldName])!=="" ? String(b[sortFieldName]) : "")
+                                             ));
+                                 }
+                                 else
+                                 {
+                                    return [...dataItems].sort((a, b) =>  
+                                             (
+                                              (String(b[sortFieldName])!=="" ? String(b[sortFieldName]) : "")
+                                              .localeCompare
+                                              (String(a[sortFieldName])!=="" ? String(a[sortFieldName]) : "")
+                                             ));
+                                 }
 
                               case 'string': 
                               default:
@@ -371,7 +373,8 @@ export function GridWidget( {data, title, tableName, arrayColumns,
       for (i=0; i<sumColumns.length; i++)
       {
          const column = sumColumns[i]; 
-         column['isSum'] += record[column.fieldName];
+         column['isSum'] = Number(column['isSum']).toFixed(2);
+         column['isSum'] += Number(record[column.fieldName]);
       }
    }
 
@@ -393,11 +396,12 @@ export function GridWidget( {data, title, tableName, arrayColumns,
                {/* {isEditMode  && <Edit3 size={25} />}
                {!isEditMode && <Edit size={25} />} */}
          </button>
-         {isCanDelete && <button type="button" onClick={(e) => handleDeleteRecord()} style={{width: '70px', display: 'flex', padding: '5px 10px', backgroundColor: 'blue', color: 'white', border: 'none', borderRadius: '4px'}} title="מחיקה" >
+         {isCanDelete && 
+            <button type="button" onClick={(e) => handleDeleteRecord()} style={{width: '70px', display: 'flex', padding: '5px 10px', backgroundColor: 'blue', color: 'white', border: 'none', borderRadius: '4px'}} title="מחיקה" >
                מחיקה
                {/* {isEditMode  && <Trash2 size={25} />}
                {!isEditMode && <Trash2 size={25} />} */}
-         </button>
+            </button>
          }
          {/* <button type="button" onClick={(e) => handleFilter(1)} style={{width: '70px', display: 'flex', padding: '5px 10px', backgroundColor: '#ffa94d',  color: 'white', border: 'none', borderRadius: '4px'}} title="להיום" >
             <Calendar1Icon size={25} />
@@ -501,7 +505,7 @@ export function GridWidget( {data, title, tableName, arrayColumns,
                                     direction: (col.fieldName!=='FirebaseID' || col.type==='date') ? 'rtl' : 'ltr', 
                                     textAlign: (col.fieldName!=='FirebaseID' || col.type==='date') ? 'right' : 'left'}}> 
                      {
-                        (col['isSum']) ? String(col['isSum']) : ''
+                        (col['isSum']) ? String(Number(col['isSum']).toFixed(2)) : ''
                      }
                      </td>
                   ))

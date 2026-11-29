@@ -55,11 +55,11 @@ cron.schedule("*/1 * * * *", async () =>
     // // Read all reminders directly to inspect what is inside
     // const snapshot = await remindersRef.once("value");
 
-    if (!snapshot.exists()) 
-    {
-      //console.log("No pending reminders due at this time.");
-      return;
-    }
+    // if (!snapshot.exists()) 
+    // {
+    //   //console.log("No pending reminders due at this time.");
+    //   return;
+    // }
 
     const data = snapshot.val();
     

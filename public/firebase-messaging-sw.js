@@ -79,7 +79,6 @@ self.addEventListener("notificationclick", function (event)
     console.log("Fix URL when FirebaseID With Value and objectID withOut:  Url=" + url);
   }
 
-
   event.notification.close();
 
   if (event.action === "dismiss") 

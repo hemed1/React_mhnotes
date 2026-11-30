@@ -147,6 +147,21 @@ module.exports = async function handler(req, res)
 
         const snapshot = await remindersRef.orderByChild("scheduledTime").endAt(now).once("value");
 
+        if (!snapshot || !snapshot.exists()) 
+        {
+          results.push({ url, sent: 0 });
+          continue;
+        }
+
+        // const records = Object.keys(snapshot);
+        // var dataItems = [];
+        // for (let i=0; i<records.length; i++)
+        // {
+        //     const snapshot = records[i];
+        //     const data = snapshot.val(); 
+        //     dataItems.push(data);
+        // }
+
         // var dataItems = [];
         // snapshot.forEach( (childSnapshot) => 
         //                               {
@@ -157,14 +172,10 @@ module.exports = async function handler(req, res)
         //                               }
         // );
 
-        if (!snapshot.exists()) 
-        {
-          results.push({ url, sent: 0 });
-          continue;
-        }
+        
 
         const data = snapshot.val();      // dataItems
-        console.log("After search records, find "+ Object.keys(data).length.toString() + "records");
+        //console.log("After search records, find "+ Object.keys(data).length.toString() + "records");
         
         let sentCount = 0;
 

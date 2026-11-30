@@ -258,7 +258,6 @@ export default function App(/*  {dbData} */ )
         const targetTimestamp = new Date(recordObject.DateDue).getTime();
         const textReminder = recordObject.DateDue + " - " + recordObject.Title;
       
-        
         var json =  {
                       token: token, 
                       text: textReminder, 
@@ -267,7 +266,6 @@ export default function App(/*  {dbData} */ )
                       firebaseID: recordObject.FirebaseID,
                       url: "/NoteID=" + String(recordObject.NoteID)
                     };
-        
         var tableName = "TBL_Reminders";
 
         //** When update scheduledTime, Delete All the old records for objectID */
@@ -282,11 +280,7 @@ export default function App(/*  {dbData} */ )
         
         //** Add Record to Reminder table */
         const newRecoredID = await FirebaseHandle.InsertRecord(tableName, json);
-        json = {"firebaseID": newRecoredID};
-        await FirebaseHandle.UpdateField(tableName, newRecoredID, json);
-        //var remindersRef = ref(FirebaseHandle.database, tableName);
-        //const newRecoredID = await push(remindersRef, json);
-        //remindersRef = ref(FirebaseHandle.database, table + "/" + newRecoredID.key);
+        
       } 
       catch (error) 
       {

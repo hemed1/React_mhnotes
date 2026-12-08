@@ -887,7 +887,7 @@ export default function App(/*  {dbData} */ )
         {!isShowPasswordScreen && 
           <buttom type='button' style={{position: 'absolute', display: 'flex', left: '50px', top: '950px', width: '90px', height: '90px', objectFit: 'cover'}} onClick={handleInsert}>
             <img 
-              src="./assets/images/plus3.png" 
+              src="/assets/images/plus3.png" 
               alt="Avatar" 
               backgroundColor="transparent"
               style={{objectFit: 'fill'}} 

@@ -883,20 +883,6 @@ export default function App(/*  {dbData} */ )
         {!isShowPasswordScreen && GetMenuComponent()}
 
 
-        {/* Add button to insert new note */}
-        {!isShowPasswordScreen && 
-          <buttom type='button' style={{position: 'absolute', display: 'flex', left: '50px', top: '950px', width: '90px', height: '90px', objectFit: 'cover'}} onClick={handleInsert}>
-            <img 
-              src="/assets/images/plus3.png" 
-              alt="Avatar" 
-              backgroundColor="transparent"
-              style={{objectFit: 'fill'}} 
-            >
-            </img>
-          </buttom>
-        }
-
-
         {isShowPasswordScreen && 
           <FirebaseHandle.AuthenticationScreen onConfirm={handleUserAuthenticationConfirm} onExit={handleUserAuthenticationExit}/>
         }
@@ -925,6 +911,32 @@ export default function App(/*  {dbData} */ )
         {!isShowPasswordScreen && isShowGrid && gridData }
 
 
+        {/* Caption of the Application */}
+        <div style={{zIndex: '1'}}>
+          <p style={{position: 'absolute', left: '50px', top: '60px', color: '#e2e4f7', direction: 'rtl', textAlign: 'right',
+            textShadow: '9px 9px 15px rgba(68, 68, 71, 0.6)', fontFamily: 'Tahoma', fontStyle: 'normal', fontSize: '100px', fontWeight: '800px'}}>משימות ופתקים</p>
+            {/* <img 
+            src="./note_small.png" 
+            alt="Avatar" 
+            backgroundColor="transparent"
+            style={{/* width: '100%', height: '100%', objectFit: 'fill',  borderRadius: '50%' }} ></img> */}
+        </div>
+        
+
+        {/* Add button to insert new note */}
+        {!isShowPasswordScreen && 
+          <buttom type='button' style={{position: 'absolute', display: 'flex', left: '50px', top: '88%', width: '90px', height: '90px', objectFit: 'cover'}} onClick={handleInsert}>
+            <img 
+              src="/assets/images/plus3.png" 
+              alt="Avatar" 
+              backgroundColor="transparent"
+              style={{objectFit: 'fill'}} 
+            >
+            </img>
+          </buttom>
+        }
+
+        {/* Version number */}
         <footer style={{position: 'absolute', display: 'flex', gap: '700px', flexDirection: 'row', justifyContent: 'left', 
                         bottom: '0', left: '0', width: '100%', height: '31px', backgroundColor: '#c8c8cd', fontSize: '17px', textAlign: 'left', direction: 'ltr', paddingTop: '7px'}}>
 
@@ -952,7 +964,7 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
   const [searchText, setSearchText] = useState('');
   //const [dateFilter, setDateFilter] = useState(null);
   const [isWithArchive, setIsWithArchive] = useState(false);
-  const [currentValue, setCurrentValue] = useState([{label: 'הכל, בלי ארכיון', value: 98}]);
+  const [currentValue, setCurrentValue] = useState([/* {label: 'הכל, בלי ארכיון', value: 98} */]);
 
 
 
@@ -1034,7 +1046,7 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
 
 
   const colourStyles = {
-      control: (styles) => ({ ...styles, backgroundColor: '#ff922b', height: '38px' , minWidth: '258px', /* width: '400px', */ /* maxWidth: '330px', */ color: 'blue', fontSize: '20px', textAlign: 'right', direction: 'rtl', boxShadow: '5px 4px 5px rgba(90, 90, 94, 0.6)' }),
+      control: (styles) => ({ ...styles, backgroundColor: '#ff922b', height: '38px' , minWidth: '258px', color: 'blue', fontSize: '20px', textAlign: 'right', direction: 'rtl', boxShadow: '5px 4px 5px rgba(90, 90, 94, 0.6)' }),
       option: (styles, { data, isDisabled, isFocused, isSelected }) => {
         const color = '#acadde';    // '#263375'
         return {
@@ -1190,16 +1202,13 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
 
   return (
     
-      <div style={{}}>
+      <div style={{zIndex: '10'}}>
 
-        {/* Buttons above the list*/}
-        {/* <div style={{display: 'flex', flexDirection: 'column', gap: '15px', marginTop: '1px', marginRight: '50px'}}> */}
-          
-          {/* Buttons line */}
-          <div style={{display: 'flex', flexDirection: 'column', gap: '15px', /* backgroundColor: 'yellow', */ padding: '10px', marginRight: '20px'}}>
+          {/* Buttons above the list*/}
+          <div style={{display: 'flex', flexDirection: 'column', gap: '15px', padding: '10px', marginRight: '20px'}}>
             {/* Buttons */}
             <div style={{display: 'flex', flexDirection: 'row', gap: '10px', zIndex: '7', direction: 'rtl', textAlign: 'right'}}>
-              <div style={{display: 'flex', flexDirection: 'row', gap: '10px', /* width: '33.7vw', */ zIndex: '10', direction: 'rtl', textAlign: 'right'}}>
+              <div style={{display: 'flex', flexDirection: 'row', gap: '10px', direction: 'rtl', textAlign: 'right'}}>
                 <button type='button' onClick={(e, text) => handleChangeSort(e, 'title')}>כותרת</button>
                 <button type='button' onClick={(e, text) => handleChangeSort(e, 'date_due')}>תאריך ביצוע</button>
                 <button type='button' onClick={(e, text) => handleChangeSort(e, 'date_update')}>תאריך עדכון</button>
@@ -1215,6 +1224,7 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
                     onChange={(items) => handleFilterChange(items)}
                     isClearable={true}
                     isRtl={true}
+                    placeholder="סנן מידע..."
                     styles={colourStyles}/>
             </div>
             {/* Search */}
@@ -1225,60 +1235,39 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
             </input>
           </div>
 
-          {/* &nbsp;&nbsp; */}
 
           {/* List of items */}
-          {/* <div style={{display: 'flex', flexDirection: 'row', gap: '10px', fontSize: '20px', direction: 'rtl', textAlign: 'right', padding: '10px', backgroundColor: 'red'}}> */}
-            
-            {/* List of items */}
-            <form className="accordion">
-              
-              <ul className='list' key="friend-list">
-              {
-                sortedProducts
-                          .filter((item) => 
-                              (String(searchText).trim() !== '')  
-                              ? ((String(item.Title).indexOf(searchText)>-1) || (String(item.Description).indexOf(searchText)>-1))
-                              : getFilterQuery(item)
-                                //:(dateFilter!==null)
-                                // ? String(item.DateDue).substring(0, 10) === String(dateFilter)
-                                //: true
-                          )
-                          .map((item, index) => 
-                          (
-                            <ListDataItem   index={index}
-                                            itemObject={item}
-                                            selectedIndex={selectedIndex}
-                                            selectedItem={selectedItem}
-                                            onSelectedItem={handleChangeSelect}
-                                            onSaveData={onSaveData}
-                                            key={index} >
-                                {item.Description}
-                            </ListDataItem>
-                          ))
-              }
-              </ul>
-              
-            </form>
-           
-          {/* </div> */}
-
-        {/* </div> */}
+          <form className="accordion">
+            <ul className='list' key="friend-list">
+            {
+              sortedProducts
+                        .filter((item) => 
+                            (String(searchText).trim() !== '')  
+                            ? ((String(item.Title).indexOf(searchText)>-1) || (String(item.Description).indexOf(searchText)>-1))
+                            : getFilterQuery(item)
+                              //:(dateFilter!==null)
+                              // ? String(item.DateDue).substring(0, 10) === String(dateFilter)
+                              //: true
+                        )
+                        .map((item, index) => 
+                        (
+                          <ListDataItem   index={index}
+                                          itemObject={item}
+                                          selectedIndex={selectedIndex}
+                                          selectedItem={selectedItem}
+                                          onSelectedItem={handleChangeSelect}
+                                          onSaveData={onSaveData}
+                                          key={index} >
+                              {item.Description}
+                          </ListDataItem>
+                        ))
+            }
+            </ul>
+          </form>
 
 
-          {/* Caption of the Application */}
-          <div>
-            <p style={{position: 'absolute', left: '50px', top: '60px', color: '#e2e4f7', direction: 'rtl', textAlign: 'right', zIndex: '1',
-              textShadow: '9px 9px 15px rgba(68, 68, 71, 0.6)', fontFamily: 'Tahoma', fontStyle: 'normal', fontSize: '100px', fontWeight: '800px'}}>משימות ופתקים</p>
-              {/* <img 
-              src="./note_small.png" 
-              alt="Avatar" 
-              backgroundColor="transparent"
-              style={{/* width: '100%', height: '100%', objectFit: 'fill',  borderRadius: '50%' }} ></img> */}
-          </div>
-
-         {/* // Footer */}
-          <div style={{/* display: 'block', */ position: 'absolute', top: '94%', right: '50px', flexDirection: 'row', gap: '40px', marginTop: '4px', fontSize: '22px'}}>
+          {/* Footer */}
+          <div style={{position: 'absolute', top: '94%', right: '50px', flexDirection: 'row', gap: '40px', marginTop: '4px', fontSize: '22px'}}>
             <label style={{color: 'white', direction: 'rtl', textAlign: 'right'}}>
                 <span>מס׳ פריטים:</span>  
                 &nbsp;
@@ -2028,6 +2017,7 @@ function NoteScreen({ selectedItem, onSelectedItem, onSaveData, onSaveLookup })
                       onChange={(e) => handleSubjectsChange(e)}
                       isClearable={true}
                       isRtl={true}
+                      placeholder="בחר מילות-מפתח, תוויות"
                       styles={colourStyles}/>}/>
                 <button type='button'  style={{width: '12px', height: '38px', alignSelf: 'AlignLeft', marginTop: '25px'}} onClick={(e) => handleAddLookupItem('תגים', 'TBL_Subjects', dataSubject)}>+</button>
               </div>
@@ -2138,8 +2128,7 @@ function NoteScreen({ selectedItem, onSelectedItem, onSaveData, onSaveLookup })
                           alignSelf: "center",
                           justifyContent: "center",
                           gap: 8,
-                          background: "#afcbfaf2",
-                          color: "#2b2a2a",        /* #FBFAF8", */
+                          color: "#2b2a2a",
                           border: "none",
                           borderRadius: 7,
                           padding: "11px 0",

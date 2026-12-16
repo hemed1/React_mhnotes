@@ -13,7 +13,7 @@ import './components/menusComponent.css';
 import { Plus, Trash2/* , X, ChevronRight, Users, Subtitles, CheckLine, Check, CheckIcon, CheckLineIcon, EllipsisVertical */ } from "lucide-react";
 //import { onMessage } from "firebase/messaging";
 import { ref /* , push, update */, onValue} from "firebase/database";
-import * as DatabaseMng     from './components/DatabaseManagment.js';
+// import * as DatabaseMng     from './components/DatabaseManagment.js';
 
 
 // import * as FirebaseHandle from '@common/firebase.js';
@@ -858,7 +858,7 @@ export default function App(/*  {dbData} */ )
   {
     if (mainDatabase)
     {
-      DatabaseMng.setMainSettingDatabase(mainDatabase);
+      //DatabaseMng.setMainSettingDatabase(mainDatabase);
     }
 
     if (dbIndex > -1)
@@ -920,9 +920,9 @@ export default function App(/*  {dbData} */ )
         }
 
 
-        {isShowDatabasesManage &&
+        {/* {isShowDatabasesManage &&
             <DatabaseMng.DatabaseManagement />
-        }
+        } */}
 
 
         {!isShowPasswordScreen && isShowGrid && !isShowDatabasesManage && gridData }

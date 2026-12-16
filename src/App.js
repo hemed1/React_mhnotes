@@ -1903,7 +1903,7 @@ function NoteScreen({ selectedItem, onSelectedItem, onSaveData, onSaveLookup })
       }
 
 
-      return last;
+      return result;
     }
 
     function arrengeArray()

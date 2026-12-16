@@ -38,7 +38,8 @@ var result = null;
 
 export var DataBasesConfigList = FirebaseConfig.dataBasesConfigList;
 export var dataBaseIndex = 0;
-const mainSettingDBname= "mhnotes-mainsettingdb"; 
+export const mainSettingDBname= "mhnotes-mainsettingdb"; 
+export var mainSettingDatabases = [];
 var firebaseConfig = {};
 var funcWhenUpdate = null;
 var app;
@@ -65,10 +66,6 @@ export function setFuncWhenUpdate(value)
 
 export async function Init() 
 {
-
-
-
-
 
   // Get URL parameters like ?=dbIndex = 1
   // const queryParameters = new URLSearchParams(window.location.search)
@@ -264,6 +261,7 @@ export async function GetTableDataSync( tableName )
  
   try 
   {
+    await checkDatabase();
     const dataRef = ref(database, tableName);
   
     await get(dataRef)
@@ -339,6 +337,7 @@ export function GetQueryAsync(tableName, fieldName, operator, fieldValue1, field
   // Like Using{} in C#, Clean the function
   useEffect(() => 
   {
+    checkDatabase();
     const dataRef = ref(database, tableName);
     
     // 2. Build the query (Filtering items where status equals "active")
@@ -430,7 +429,7 @@ export function GetQueryAsync(tableName, fieldName, operator, fieldValue1, field
 // limitToLast(limit)	Returns the last N items from the sorted result.	limitToLast(10)
 /// DON'T Use async/await call tyhis func
 /// Use async/await call this func
-export async function GetQuerySync( tableName, fieldName, fieldValue1, operator = "=", fieldValue2)  
+export async function GetQuerySync( tableName, fieldName, operator, fieldValue1, fieldValue2)  
 {
   // const [data, setData] = useState([]);
   // const [loading, setLoading] = useState(true);
@@ -440,6 +439,7 @@ export async function GetQuerySync( tableName, fieldName, fieldValue1, operator 
 
   try 
   {
+    await checkDatabase();
     const dataRef = ref(database, tableName);
     
     
@@ -502,7 +502,7 @@ export async function GetQuerySync( tableName, fieldName, fieldValue1, operator 
                                         // {
                                         //   formattedData = {...record, id: record['ID']}      //Object.keys(record).map(key => ({...record, id: key }));
                                         // }
-                                        dataItems.push( formattedData );
+                                        dataItems.push( formattedData )
                                       });
                     data = dataItems;
                 }
@@ -527,13 +527,25 @@ export async function GetQuerySync( tableName, fieldName, fieldValue1, operator 
   return ( data );
 }
 
+async function checkDatabase()
+{
+    if (!database)
+    {
+        await changeDatabase(dataBaseIndex);
+    }
+}
+
 export async function InsertRecord( tableName, values )
 {
   let result = '';
   
-  if (values["LastUpdateDate"] !== null)
+  if (values["LastUpdateDate"] !== undefined)
   {
     values.LastUpdateDate =  dateSetFormatLatin(new Date());
+  }
+  if (values["CreateUserID"] !== undefined)
+  {
+    values.CreateUserID =  G_UserID;
   }
 
   //const [key, setKey] = useState(null);
@@ -599,9 +611,13 @@ export async function UpdateRecord( tableName, recordKey, values )
       return false;
     }
 
-    if (values["LastUpdateDate"] !== null)
+    if (values["LastUpdateDate"] !== undefined)
     {
       values.LastUpdateDate =  dateSetFormatLatin(new Date());
+    }
+    if (values["CreateUserID"] !== undefined)
+    {
+      values.CreateUserID =  G_UserID;
     }
 
     const tableRef = ref(database, `${tableName}/${recordKey}`);
@@ -636,6 +652,15 @@ export async function UpdateField(tableName, recordKey, values)
   {
     alert("מזהה הרשומה ריק");
     return false;
+  }
+
+  if (values["LastUpdateDate"] !== undefined)
+  {
+    values.LastUpdateDate =  dateSetFormatLatin(new Date());
+  }
+  if (values["CreateUserID"] !== undefined)
+  {
+    values.CreateUserID =  G_UserID;
   }
 
   // 1. Create a reference to the specific 'table' (node) in your database
@@ -784,9 +809,16 @@ export async function dispose()
 
 }
 
+export function isDatabaseOpen()
+{
+    return (getApps().length > 0 && database)
+}
+
 /// Change Databse
 export async function changeDatabase(dbIndex)
 {
+  try
+  {
     await dispose();
 
     firebaseConfig = DataBasesConfigList[dbIndex];
@@ -794,20 +826,23 @@ export async function changeDatabase(dbIndex)
     // var { email, ...objectWithoutEmail } = firebaseConfig;
     // firebaseConfig = objectWithoutEmail;
 
-
-    /// Initialize Firebase
+    //** Initialize Firebase */
     app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
     //app.automaticDataCollectionEnabled = true;
-    database = getDatabase(app);
-
-      // Initialize Firebase
-    //app = initializeApp(firebaseConfig);
     
-    // Initialize Firebase Cloud Messaging
+    database = getDatabase(app);
+    
+    //** Initialize Firebase Cloud Messaging */
     messaging = getMessaging(app);
+  }
+  catch (err) 
+  {
+    console.error("An error occurred while connecting db ", err);
+    return null;
+  }
 
-
-    return database;
+  
+  return database;
 }
 
 // Request user permission and get FCM token
@@ -1009,6 +1044,23 @@ export async function changeIDs(mainTableName)
 
 }
 
+export async function getTablesNameInDB() 
+{
+  var tablesName = [];
+  
+  const rootRef = ref(database);
+  const snapshot = await get(rootRef);
+
+  if (snapshot.exists()) 
+  {
+    const data = snapshot.val();
+    // 3. Extract only the top-level keys ("table names")
+    tablesName = Object.keys(data);
+  }
+
+  return tablesName;
+}
+
 /**
  * 1. Get get email from user.
  *    If fields of Email & Password are empty - Reset (write the values user enter) fields in Users table.
@@ -1050,6 +1102,7 @@ export function AuthenticationScreen({onConfirm, onExit})
       var dbIndex = DataBasesConfigList.findIndex((item) => item['projectId']===mainSettingDBname);
       if (dbIndex===-1)
       {
+        setIsShowWaitMessage(false);
         alert('המערכת לא מצאה את המידע כדי להתחבר למסד-הנתונים הראשי');
         if (onConfirm!==undefined)
         {
@@ -1064,7 +1117,7 @@ export function AuthenticationScreen({onConfirm, onExit})
       /** When email & password empty - Update new values in User table */
       if (email==='' && password==='')
       {
-        const dataUsers = await GetQuerySync('TBL_Users', 'Email', firstEmail);
+        const dataUsers = await GetQuerySync('TBL_Users', 'Email', '=', firstEmail);
         if (dataUsers)
           {
           var values = {Email: email, Password: password};
@@ -1087,18 +1140,20 @@ export function AuthenticationScreen({onConfirm, onExit})
       }
       
       /** Check validity of the email */
-      var dataCheck = await GetQuerySync('TBL_Users', 'Email', email);
+      var dataCheck = await GetQuerySync('TBL_Users', 'Email', '=', email);
       if (!dataCheck || dataCheck.length===0)
+      {
+        setIsShowWaitMessage(false);
+        alert('משתמש עם מייל כזה, לא מוכר במערכת');
+        if (onConfirm!==undefined)
         {
-          setIsShowWaitMessage(false);
-          alert('משתמש עם מייל כזה, לא מוכר במערכת');
-          if (onConfirm!==undefined)
-          {
-            onConfirm(-1);
-          }
-          return -1;
+          onConfirm(-1);
+        }
+        return -1;
       }
 
+      mainSettingDatabases = await GetTableDataSync('TBL_Databases');
+      
       G_UserID = dataCheck[0].UserID;
 
       dbIndex = DataBasesConfigList.findIndex((item) => item['email']!==undefined && item['email'] === email)
@@ -1139,7 +1194,7 @@ export function AuthenticationScreen({onConfirm, onExit})
       
       if (onConfirm!==undefined)
       {
-        onConfirm(dbIndex);
+        onConfirm(dbIndex, mainSettingDatabases);
       }
 
 

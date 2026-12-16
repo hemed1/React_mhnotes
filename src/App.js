@@ -13,6 +13,7 @@ import './components/menusComponent.css';
 import { Plus, Trash2/* , X, ChevronRight, Users, Subtitles, CheckLine, Check, CheckIcon, CheckLineIcon, EllipsisVertical */ } from "lucide-react";
 //import { onMessage } from "firebase/messaging";
 import { ref /* , push, update */, onValue} from "firebase/database";
+import * as DatabaseMng     from './components/DatabaseManagment.js';
 
 
 // import * as FirebaseHandle from '@common/firebase.js';
@@ -70,6 +71,7 @@ export default function App(/*  {dbData} */ )
   const [selectedDatabaseIndex, setSelectedDatabaseIndex] = useState(null);
   const [isListenDatabase, setIsListenDatabase] = useState(true);
   const [isShowPasswordScreen, setIsShowPasswordScreen] = useState(true);
+  const [isShowDatabasesManage, setIsShowDatabasesManage] = useState(false);
   //const [isAddFromThisDevice, setIsAddFromThisDevice] = useState(false);
 
   const [token, setToken] = useState("");
@@ -271,7 +273,7 @@ export default function App(/*  {dbData} */ )
         //** When update scheduledTime, Delete All the old records for objectID */
         if (saveMode===2)
         {
-          const data = await FirebaseHandle.GetQuerySync(tableName, "objectID", recordObject.NoteID);
+          const data = await FirebaseHandle.GetQuerySync(tableName, "objectID", "=", recordObject.NoteID);
           for (const record of data) 
           {
             await FirebaseHandle.DeleteRecord(tableName, record["firebaseID"]);
@@ -420,7 +422,7 @@ export default function App(/*  {dbData} */ )
         /// Check if record haz field 'FierebaseID' to find the record in Firebase
         if (record.itemObject && record.itemObject['FirebaseID'] === undefined)
         {
-          const dataFound = await FirebaseHandle.GetQuerySync(tableName, "ID", record.id)
+          const dataFound = await FirebaseHandle.GetQuerySync(tableName, "ID", "=", record.id)
                         .then((data) => 
                               {
                                 return data;
@@ -764,6 +766,10 @@ export default function App(/*  {dbData} */ )
                                 <ul className="submenu">
                                     {/*  Change DB */}
                                     <li>
+                                      <a key={22} href="#child" onClick={(e) => setIsShowDatabasesManage(!isShowDatabasesManage)}>ניהול מסדי-נתונים</a>
+                                    </li>
+                                    
+                                    <li>
                                       <a key={21} href='#note'  className='has-children'>החלפת מסד</a>
                                         <ul className="submenu" value={selectedDatabaseIndex}  style={{listStyleType: 'none', direction: 'ltr', textAlign: 'left', backgroundColor: '#edcb8b'}}  onChange={(e) => handleSelectDatabase(Number(e.target.value))} >
                                         {
@@ -848,8 +854,13 @@ export default function App(/*  {dbData} */ )
       setIsMenuOpen1(!isMenuOpen1);
   }   
 
-  async function handleUserAuthenticationConfirm(dbIndex)
+  async function handleUserAuthenticationConfirm(dbIndex, mainDatabase)
   {
+    if (mainDatabase)
+    {
+      DatabaseMng.setMainSettingDatabase(mainDatabase);
+    }
+
     if (dbIndex > -1)
     {
       await getData();
@@ -883,12 +894,13 @@ export default function App(/*  {dbData} */ )
         {!isShowPasswordScreen && GetMenuComponent()}
 
 
-        {isShowPasswordScreen && 
+        {isShowPasswordScreen && !isShowDatabasesManage &&
           <FirebaseHandle.AuthenticationScreen onConfirm={handleUserAuthenticationConfirm} onExit={handleUserAuthenticationExit}/>
         }
 
 
-        {!isShowPasswordScreen && !isShowGrid && 
+        {/* List */}
+        {!isShowPasswordScreen && !isShowGrid && !isShowDatabasesManage &&
           <div className="app"> 
 
             <ListData 
@@ -908,7 +920,12 @@ export default function App(/*  {dbData} */ )
         }
 
 
-        {!isShowPasswordScreen && isShowGrid && gridData }
+        {isShowDatabasesManage &&
+            <DatabaseMng.DatabaseManagement />
+        }
+
+
+        {!isShowPasswordScreen && isShowGrid && !isShowDatabasesManage && gridData }
 
 
         {/* Caption of the Application */}
@@ -938,7 +955,7 @@ export default function App(/*  {dbData} */ )
 
         {/* Version number */}
         <footer style={{position: 'absolute', display: 'flex', gap: '700px', flexDirection: 'row', justifyContent: 'left', 
-                        bottom: '0', left: '0', width: '100%', height: '31px', backgroundColor: '#c8c8cd', fontSize: '17px', textAlign: 'left', direction: 'ltr', paddingTop: '7px'}}>
+                        bottom: '0', left: '0', width: '100%', height: '29px', backgroundColor: '#c8c8cd', fontSize: '17px', textAlign: 'left', direction: 'ltr', paddingTop: '7px'}}>
 
           <p style={{margin: '0', paddingLeft: '30px', textAlign: 'left'}}>© 2024 Hemed. All rights reserved.</p>
           
@@ -1238,7 +1255,7 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
 
           {/* List of items */}
           <form className="accordion">
-            <ul className='list' key="friend-list">
+            <ul className='list_menu' key="friend-list">
             {
               sortedProducts
                         .filter((item) => 
@@ -1633,7 +1650,7 @@ function NoteScreen({ selectedItem, onSelectedItem, onSaveData, onSaveLookup })
           values = await valuesToObject(values);
 
           values.FirebaseID='';
-          const dataDB = await FirebaseHandle.GetQuerySync('TBL_Databases', 'FirebaseID', dataBaseTable[0].FirebaseID);
+          const dataDB = await FirebaseHandle.GetQuerySync('TBL_Databases', 'FirebaseID', "=", dataBaseTable[0].FirebaseID);
           let noteID;
           if (dataDB && dataDB.length > 0)
           {
@@ -1858,8 +1875,20 @@ function NoteScreen({ selectedItem, onSelectedItem, onSaveData, onSaveLookup })
       var result = true;
       
       /// Delete Old record
-      const dataSubs = await FirebaseHandle.GetQuerySync("TBL_NotesChilds", "NoteID", selectedObject.NoteID);
-      
+      var dataSubs = await FirebaseHandle.GetQuerySync("TBL_NotesChilds", "NoteID", '=', selectedObject.NoteID);
+      // var last = [];
+      // for (let i = 0; i < selectedObject.SubTasks.length; i++) 
+      // {
+      //     const sub = selectedObject.SubTasks[i];
+      //     const pos = dataSubs.findIndex((item) => item.Title === sub.Title);
+      //     if (pos> -1)
+      //     {
+      //       last.push(dataSubs[pos]);
+      //       dataSubs.splice(pos, 1);
+      //     }
+      // }
+
+
       for (let i = 0; i < dataSubs.length; i++) 
       {
         const item = dataSubs[i];
@@ -1874,7 +1903,12 @@ function NoteScreen({ selectedItem, onSelectedItem, onSaveData, onSaveLookup })
       }
 
 
-      return result;
+      return last;
+    }
+
+    function arrengeArray()
+    {
+      
     }
 
     async function valuesToObject( values )

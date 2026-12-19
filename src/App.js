@@ -1072,69 +1072,71 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
 
                             function setFilterQuery(allData) 
                             {
-                              var data = allData;
-
+                              var filters = [];
+                              var result = [];
+                              
                               if (currentFilterValue.length === 0)
                               {
                                 return allData;
                               }
-
+                              
                               for (let i=0; i<currentFilterValue.length; i++)
                               {
                                 const filterItem = currentFilterValue[i];
+                                var data = [];
 
                                 switch (filterItem.value)
                                 {
                                   // Atchived
                                   case 96:
-                                    data = data.filter((item) => item.StatusID === statusesEn.Archived);
+                                    data = allData.filter((item) => item.StatusID === statusesEn.Archived);
                                     break;
 
                                   // Completed
                                   case 95:
-                                    data = data.filter((item) => item.StatusID === statusesEn.Done);
+                                    data = allData.filter((item) => item.StatusID === statusesEn.Done);
                                     break;
 
                                   // Partially completed
                                   case 94:
-                                    data = data.filter((item) => item.StatusID === statusesEn.Done_partially);
+                                    data = allData.filter((item) => item.StatusID === statusesEn.Done_partially);
                                     break;
 
                                   // To spacific date
-                                  case 97:
-                                    // "a" comes before "c"
-                                    // console.log("a".localeCompare("c")); // -1 (or another negative number)
-                                    // // "c" comes after "a"
-                                    // console.log("c".localeCompare("a")); // 1 (or another positive number)
-                                    // // Strings are equal
-                                    // console.log("a".localeCompare("a")); // 0
-                                    if (dateDueFrom && dateDueUntil)
-                                    {
-                                      const dateFrom = Globals.dateSetFormatLatin(new Date(dateDueFrom), false);
-                                      const dateUntil = Globals.dateSetFormatLatin(new Date(dateDueUntil), false);
-                                      data = data.filter((item) => 
-                                                        (
-                                                          (String(item.DateDue).substring(0, 10).localeCompare(dateFrom) === 1)  &&  
-                                                          (String(item.DateDue).substring(0, 10).localeCompare(dateUntil) === -1)
-                                                        ) 
-                                                        ||
-                                                        (
-                                                          (String(item.DateDue).substring(0, 10).localeCompare(dateFrom) === 0) ||
-                                                          (String(item.DateDue).substring(0, 10).localeCompare(dateUntil) === 0)
-                                                        ));
-                                    }
-                                    else if (dateDueFrom)
-                                    {
-                                      const dateFrom = Globals.dateSetFormatLatin(new Date(dateDueFrom), false);
-                                      data = data.filter((item) => (String(item.DateDue).substring(0, 10).localeCompare(dateFrom) === 1) || (String(item.DateDue).substring(0, 10).localeCompare(dateFrom) === 0));
-                                    }
-                                    else if (dateDueUntil)
-                                    {
-                                      const dateUntil = Globals.dateSetFormatLatin(new Date(dateDueUntil), false);
-                                      data = data.filter((item) => (String(item.DateDue).substring(0, 10).localeCompare(dateUntil) === -1) || (String(item.DateDue).substring(0, 10).localeCompare(dateUntil) === 0));
-                                    }
-                                    setSortBy('date_due');
-                                    break;
+                                  // case 97:
+                                    // // "a" comes before "c"
+                                    // // console.log("a".localeCompare("c")); // -1 (or another negative number)
+                                    // // // "c" comes after "a"
+                                    // // console.log("c".localeCompare("a")); // 1 (or another positive number)
+                                    // // // Strings are equal
+                                    // // console.log("a".localeCompare("a")); // 0
+                                    // if (dateDueFrom && dateDueUntil)
+                                    // {
+                                    //   const dateFrom = Globals.dateSetFormatLatin(new Date(dateDueFrom), false);
+                                    //   const dateUntil = Globals.dateSetFormatLatin(new Date(dateDueUntil), false);
+                                    //   data = data.filter((item) => 
+                                    //                     (
+                                    //                       (String(item.DateDue).substring(0, 10).localeCompare(dateFrom) === 1)  &&  
+                                    //                       (String(item.DateDue).substring(0, 10).localeCompare(dateUntil) === -1)
+                                    //                     ) 
+                                    //                     ||
+                                    //                     (
+                                    //                       (String(item.DateDue).substring(0, 10).localeCompare(dateFrom) === 0) ||
+                                    //                       (String(item.DateDue).substring(0, 10).localeCompare(dateUntil) === 0)
+                                    //                     ));
+                                    // }
+                                    // else if (dateDueFrom)
+                                    // {
+                                    //   const dateFrom = Globals.dateSetFormatLatin(new Date(dateDueFrom), false);
+                                    //   data = data.filter((item) => (String(item.DateDue).substring(0, 10).localeCompare(dateFrom) === 1) || (String(item.DateDue).substring(0, 10).localeCompare(dateFrom) === 0));
+                                    // }
+                                    // else if (dateDueUntil)
+                                    // {
+                                    //   const dateUntil = Globals.dateSetFormatLatin(new Date(dateDueUntil), false);
+                                    //   data = data.filter((item) => (String(item.DateDue).substring(0, 10).localeCompare(dateUntil) === -1) || (String(item.DateDue).substring(0, 10).localeCompare(dateUntil) === 0));
+                                    // }
+                                    // setSortBy('date_due');
+                                    // break;
 
                                   // All
                                   case 99:
@@ -1143,7 +1145,7 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
 
                                   // All - WithOut archive
                                   case 98:
-                                      data = data.filter((item) => item.StatusID !==statusesEn.Archived);
+                                      data = allData.filter((item) => item.StatusID !==statusesEn.Archived);
                                       break;
 
                                   case listTypesEn.Reminder:
@@ -1153,16 +1155,63 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
                                   case listTypesEn.Work:
                                   case listTypesEn.Recipe:
                                   case listTypesEn.ShopList:
-                                    data = data.filter((item) => item.ListTypeID === filterItem.value);
+                                    data = allData.filter((item) => item.ListTypeID === filterItem.value);
                                     break;
 
                                   default:
                                     break;
                                 } 
+
+                                filters.push(data);
+
                               }
 
 
-                              return data;
+                              for (const data of filters)
+                              {
+                                result.push(...data);
+                              }
+
+
+                              if (currentFilterValue.findIndex((item) => item.value === 97) > -1)
+                              {
+                                // "a" comes before "c"
+                                // console.log("a".localeCompare("c")); // -1 (or another negative number)
+                                // // "c" comes after "a"
+                                // console.log("c".localeCompare("a")); // 1 (or another positive number)
+                                // // Strings are equal
+                                // console.log("a".localeCompare("a")); // 0
+                                if (dateDueFrom && dateDueUntil)
+                                {
+                                  const dateFrom = Globals.dateSetFormatLatin(new Date(dateDueFrom), false);
+                                  const dateUntil = Globals.dateSetFormatLatin(new Date(dateDueUntil), false);
+                                  result = result.filter((item) => 
+                                                    (
+                                                      (String(item.DateDue).substring(0, 10).localeCompare(dateFrom) === 1)  &&  
+                                                      (String(item.DateDue).substring(0, 10).localeCompare(dateUntil) === -1)
+                                                    ) 
+                                                    ||
+                                                    (
+                                                      (String(item.DateDue).substring(0, 10).localeCompare(dateFrom) === 0) ||
+                                                      (String(item.DateDue).substring(0, 10).localeCompare(dateUntil) === 0)
+                                                    ));
+                                }
+                                else if (dateDueFrom)
+                                {
+                                  const dateFrom = Globals.dateSetFormatLatin(new Date(dateDueFrom), false);
+                                  result = result.filter((item) => (String(item.DateDue).substring(0, 10).localeCompare(dateFrom) === 1) || (String(item.DateDue).substring(0, 10).localeCompare(dateFrom) === 0));
+                                }
+                                else if (dateDueUntil)
+                                {
+                                  const dateUntil = Globals.dateSetFormatLatin(new Date(dateDueUntil), false);
+                                  result = result.filter((item) => (String(item.DateDue).substring(0, 10).localeCompare(dateUntil) === -1) || (String(item.DateDue).substring(0, 10).localeCompare(dateUntil) === 0));
+                                }
+                                
+                                setSortBy('date_due');
+                              }
+
+                           
+                              return result;
                             }
 
                           }, [data, sortBy, currentFilterValue, dateDueFrom, dateDueUntil]);

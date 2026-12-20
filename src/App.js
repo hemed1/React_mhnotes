@@ -123,7 +123,7 @@ export default function App(/*  {dbData} */ )
         const payload = event.data.payload;
         console.log("Foreground reminder received:", payload.data, "objectID: " + String(payload.data?.objectID ?? "0") + "  firebaseID: " + String(payload.data?.firebaseID ?? ""));
         // Play your alert sound
-        Globals.PlaySound("inflicted.mp3");
+        Globals.PlaySound("drama_notification.mp3");
       }
     };
 
@@ -987,21 +987,18 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
   const [selectedIndex, setSelectedIndex] = useState(null);
   const [sortBy, setSortBy] = useState('date_update'); 
   const [searchText, setSearchText] = useState('');
-  //const [dateFilter, setDateFilter] = useState(null);
   const [isWithArchive, setIsWithArchive] = useState(false);
-  const [currentFilterValue, setCurrentFilterValue] = useState([/* {label: 'הכל, בלי ארכיון', value: 98} */]);
+  const [currentFilterListTypeValue, setCurrentFilterListTypeValue] = useState([/* {label: 'הכל, בלי ארכיון', value: 98} */]);
+  const [currentFilterStatusValue, setCurrentFilterStatusValue] = useState([]);
   const [dateDueFrom, setDateDueFrom] = useState(null);
   const [dateDueUntil, setDateDueUntil] = useState(null);
 
   const filterPanelBackcolor = "#514f4fc9";
   const filterPanelForeColor = "#fefeff";
   const filterButtonBackcolor = "#fefeff";
-
-  const styleFilter = 
+  const filterListTypeData = 
   [
-    {label: 'הכל', value: 99},
-    {label: 'הכל, בלי ארכיון', value: 98},
-    {label: 'בטווח תאריכים', value: 97},
+    // {label: 'בטווח תאריכים', value: 97},
     {label: 'סוג פריט: ' + dataListTypes.find((item) => item.value===listTypesEn.Task).label, value: listTypesEn.Task},
     {label: 'סוג פריט: ' + dataListTypes.find((item) => item.value===listTypesEn.Note).label, value: listTypesEn.Note},
     {label: 'סוג פריט: ' + dataListTypes.find((item) => item.value===listTypesEn.Reminder).label, value: listTypesEn.Reminder},
@@ -1009,243 +1006,44 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
     {label: 'סוג פריט: ' + dataListTypes.find((item) => item.value===listTypesEn.Event).label, value: listTypesEn.Event},
     {label: 'סוג פריט: ' + dataListTypes.find((item) => item.value===listTypesEn.Recipe).label, value: listTypesEn.Recipe},
     {label: 'סוג פריט: ' + dataListTypes.find((item) => item.value===listTypesEn.ShopList).label, value: listTypesEn.ShopList},
-    {label: 'ארכיון', value: 96},
-    {label: 'הושלמו', value: 95},
-    {label: 'הושלמו חלקית', value: 94}
+    
   ]
+  const filterStatusesData = 
+  [
+    {label: 'הכל', value: 99},
+    {label: 'הכל, בלי ארכיון', value: 98},
+    {label: 'לא בוצעו', value: statusesEn.Not_done},
+    {label: 'הושלמו', value: statusesEn.Done},
+    {label: 'הועברו לארכיון', value: statusesEn.Archived},
+    {label: 'הושלמו חלקית', value: statusesEn.Done_partially}
+  ]
+  const comboStyles = {      /* StylesConfig<ColourOption, true> */
 
-  
-
-
-  // if (!isWithArchive)
-  // {
-  //    const filteredData = [...data].filter((item) => item.StatusID !== Number(statusesEn.Archived)); 
-  //    data = filteredData;
-  // }
-  
-  // Sorted array dynamically 
-  const sortedProducts = useMemo(() => 
-                          {
-                            const filteredData = setFilterQuery(data);
-
-                            switch (sortBy)
-                            {
-                              case 'list_type':
-                                return [...filteredData].sort((a, b) => a.ListTypeID - b.ListTypeID);
-
-                              case 'date_due':
-                                return [...filteredData].sort((a, b) => (String(a.DateDue).localeCompare(String(b.DateDue))));
-                            
-                              case 'title': 
-                                return [...filteredData].sort((a, b) => String(a.Title).localeCompare(String(b.Title)));
-                              
-                              case 'today':
-                                const today = new Date();
-                                const dataTmp = [...filteredData].filter((item) => (new Date(item.DateDue)).toDateString() === today.toDateString());
-                                return [...dataTmp].sort((a, b) =>
-                                (
-                                                    ((b.DateDue!==null && b.DateDue !== "") 
-                                                    ? (new Date(String(b.DateDue).replace('T', ' ').replace(', ', ' ')))
-                                                    : "")
-                                                  -
-                                                    ((a.DateDue !== null && a.DateDue !== "")
-                                                    ? (new Date(String(a.DateDue.replace('T', ' ').replace(', ', ' '))))
-                                                    : "")
-                                                  ));
-                              case 'date_update':
-                              default:
-                                return [...filteredData].sort((a, b) => 
-                                                  (
-                                                    ((b.LastUpdateDate && b.LastUpdateDate !== "") && (a.LastUpdateDate && a.LastUpdateDate !== "")
-                                                    ? String(b.LastUpdateDate).localeCompare(String(a.LastUpdateDate))
-                                                    : ""
-                                                    //   ((b.LastUpdateDate && b.LastUpdateDate !== "") 
-                                                    //   ? (new Date(String(b.LastUpdateDate).replace('T', ' ').replace(', ', ' ')))
-                                                    //   : "")
-                                                    // -
-                                                    //   ((a.LastUpdateDate && a.LastUpdateDate !== "")
-                                                    //   ? (new Date(String(a.LastUpdateDate.replace('T', ' ').replace(', ', ' '))))
-                                                    //   : "")
-                                                  )));
-
-                            }
-
-                            function setFilterQuery(allData) 
-                            {
-                              var filters = [];
-                              var result = [];
-                              
-                              // if (currentFilterValue.length === 0)
-                              // {
-                              //   return allData;
-                              // }
-                              
-                              for (let i=0; i<currentFilterValue.length; i++)
-                              {
-                                const filterItem = currentFilterValue[i];
-                                var data = [];
-
-                                switch (filterItem.value)
-                                {
-                                  // Atchived
-                                  case 96:
-                                    data = allData.filter((item) => item.StatusID === statusesEn.Archived);
-                                    break;
-
-                                  // Completed
-                                  case 95:
-                                    data = allData.filter((item) => item.StatusID === statusesEn.Done);
-                                    break;
-
-                                  // Partially completed
-                                  case 94:
-                                    data = allData.filter((item) => item.StatusID === statusesEn.Done_partially);
-                                    break;
-
-                                  // To spacific date
-                                  // case 97:
-                                    // // "a" comes before "c"
-                                    // // console.log("a".localeCompare("c")); // -1 (or another negative number)
-                                    // // // "c" comes after "a"
-                                    // // console.log("c".localeCompare("a")); // 1 (or another positive number)
-                                    // // // Strings are equal
-                                    // // console.log("a".localeCompare("a")); // 0
-                                    // if (dateDueFrom && dateDueUntil)
-                                    // {
-                                    //   const dateFrom = Globals.dateSetFormatLatin(new Date(dateDueFrom), false);
-                                    //   const dateUntil = Globals.dateSetFormatLatin(new Date(dateDueUntil), false);
-                                    //   data = data.filter((item) => 
-                                    //                     (
-                                    //                       (String(item.DateDue).substring(0, 10).localeCompare(dateFrom) === 1)  &&  
-                                    //                       (String(item.DateDue).substring(0, 10).localeCompare(dateUntil) === -1)
-                                    //                     ) 
-                                    //                     ||
-                                    //                     (
-                                    //                       (String(item.DateDue).substring(0, 10).localeCompare(dateFrom) === 0) ||
-                                    //                       (String(item.DateDue).substring(0, 10).localeCompare(dateUntil) === 0)
-                                    //                     ));
-                                    // }
-                                    // else if (dateDueFrom)
-                                    // {
-                                    //   const dateFrom = Globals.dateSetFormatLatin(new Date(dateDueFrom), false);
-                                    //   data = data.filter((item) => (String(item.DateDue).substring(0, 10).localeCompare(dateFrom) === 1) || (String(item.DateDue).substring(0, 10).localeCompare(dateFrom) === 0));
-                                    // }
-                                    // else if (dateDueUntil)
-                                    // {
-                                    //   const dateUntil = Globals.dateSetFormatLatin(new Date(dateDueUntil), false);
-                                    //   data = data.filter((item) => (String(item.DateDue).substring(0, 10).localeCompare(dateUntil) === -1) || (String(item.DateDue).substring(0, 10).localeCompare(dateUntil) === 0));
-                                    // }
-                                    // setSortBy('date_due');
-                                    // break;
-
-                                  // All
-                                  case 99:
-                                      //data = data;
-                                      break;
-
-                                  // All - WithOut archive
-                                  case 98:
-                                      data = allData.filter((item) => item.StatusID !==statusesEn.Archived);
-                                      break;
-
-                                  case listTypesEn.Reminder:
-                                  case listTypesEn.Note:
-                                  case listTypesEn.Task:
-                                  case listTypesEn.Event:
-                                  case listTypesEn.Work:
-                                  case listTypesEn.Recipe:
-                                  case listTypesEn.ShopList:
-                                    data = allData.filter((item) => item.ListTypeID === filterItem.value);
-                                    break;
-
-                                  default:
-                                    break;
-                                } 
-
-                                filters.push(data);
-
-                              }
-
-
-                              for (const data of filters)
-                              {
-                                result.push(...data);
-                              }
-
-                              if (filters.length===0)
-                              {
-                                result = allData;
-                              }
-
-                              if (dateDueFrom || dateDueUntil)
-                              {
-                                // "a" comes before "c"
-                                // console.log("a".localeCompare("c")); // -1 (or another negative number)
-                                // // "c" comes after "a"
-                                // console.log("c".localeCompare("a")); // 1 (or another positive number)
-                                // // Strings are equal
-                                // console.log("a".localeCompare("a")); // 0
-                                if (dateDueFrom && dateDueUntil)
-                                {
-                                  const dateFrom = Globals.dateSetFormatLatin(new Date(dateDueFrom), false);
-                                  const dateUntil = Globals.dateSetFormatLatin(new Date(dateDueUntil), false);
-                                  result = result.filter((item) => 
-                                                    (
-                                                      (String(item.DateDue).substring(0, 10).localeCompare(dateFrom) === 1)  &&  
-                                                      (String(item.DateDue).substring(0, 10).localeCompare(dateUntil) === -1)
-                                                    ) 
-                                                    ||
-                                                    (
-                                                      (String(item.DateDue).substring(0, 10).localeCompare(dateFrom) === 0) ||
-                                                      (String(item.DateDue).substring(0, 10).localeCompare(dateUntil) === 0)
-                                                    ));
-                                }
-                                else if (dateDueFrom)
-                                {
-                                  const dateFrom = Globals.dateSetFormatLatin(new Date(dateDueFrom), false);
-                                  result = result.filter((item) => (String(item.DateDue).substring(0, 10).localeCompare(dateFrom) === 1) || (String(item.DateDue).substring(0, 10).localeCompare(dateFrom) === 0));
-                                }
-                                else if (dateDueUntil)
-                                {
-                                  const dateUntil = Globals.dateSetFormatLatin(new Date(dateDueUntil), false);
-                                  result = result.filter((item) => (String(item.DateDue).substring(0, 10).localeCompare(dateUntil) === -1) || (String(item.DateDue).substring(0, 10).localeCompare(dateUntil) === 0));
-                                }
-                                
-                                setSortBy('date_due');
-                              }
-
-                           
-                              return result;
-                            }
-
-                          }, [data, sortBy, currentFilterValue, dateDueFrom, dateDueUntil]);
-
-
-  const colourStyles = {
-      control: (styles) => ({ ...styles, backgroundColor: filterButtonBackcolor, height: '38px' , minWidth: '230px', fontSize: '20px', textAlign: 'right', direction: 'rtl', boxShadow: '5px 4px 5px rgba(90, 90, 94, 0.6)' }),
+      control: (styles) => ({ ...styles, backgroundColor: filterButtonBackcolor, height: '38px', minWidth: '270px', color: 'blue', fontSize: '20px', textAlign: 'right', direction: 'rtl', boxShadow: '5px 4px 5px rgba(90, 90, 94, 0.6)' }),
       option: (styles, { data, isDisabled, isFocused, isSelected }) => {
-        const color = '#acadde';    // '#263375'
+        const color = '#7a769e';
         return {
-          ...styles, /* backgroundColor: 'red', */ fontSize: '21px', height: '30px'/* , alignSelf: 'rigth' */,
+          ...styles, /* backgroundColor: 'red', */ fontSize: '21px', /* height: '30px', */
          
           /// BackColor of List
+          //color: 'white',
           backgroundColor: isDisabled
                               ? undefined
                               : isSelected
-                                ? data.color
+                                ? 'data.color'
                                 : isFocused
                                   ? color    // Items in list backColor on Active
                                   : undefined,
-       /*    color: isDisabled                 // Items in list ForeColor 
+          color: isDisabled                 // Items in list ForeColor 
                     ? '#ccc'
-                    : isSelected
-                      ? isFocused        //chroma.contrast(color, 'white') > 2
-                        ? '#ccc'
-                        : 'black'
-                    : data.color,    // Items in  /*list ForColor*/
+                    : isFocused     //isSelected
+                      ? 'white'  //isFocused        //chroma.contrast(color, 'white') > 2
+                      : 'black',
+                        // ? '#ccc'
+                        // : 'white'
+                    //: data.color,    // Items in  /*list ForColor
                     
           cursor: isDisabled ? 'not-allowed' : 'default',
-          
           // Mouse Down colors
           ':active': {
             ...styles[':active'],
@@ -1273,18 +1071,221 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
       }),
       multiValueRemove: (styles, { data }) => ({
         ...styles,
-        color: '#9888',
+        color: 'rgba(192, 124, 124, 0.51)',
         ':hover': {
           backgroundColor: '#3c6c31',
           color: 'white',
         },
       }),
   };
-                        
+
+
+
+  // if (!isWithArchive)
+  // {
+  //    const filteredData = [...data].filter((item) => item.StatusID !== Number(statusesEn.Archived)); 
+  //    data = filteredData;
+  // }
+  
+  // Sorted array dynamically 
+  const sortedProducts = useMemo(() => 
+                          {
+                            const filteredDataListType = setFilterListTypeQuery(data);
+
+                            const filteredDataStatus = setFilterStatusQuery(filteredDataListType);
+
+                            const filteredData = getDateFilter(filteredDataStatus);
+
+                            /* Sorting */
+                            switch (sortBy)
+                            {
+                              case 'list_type':
+                                return [...filteredData].sort((a, b) => a.ListTypeID - b.ListTypeID);
+
+                              
+                              case 'title': 
+                                return [...filteredData].sort((a, b) => String(a.Title).localeCompare(String(b.Title)));
+                              
+                              // case 'today':
+                              //   const today = new Date();
+                              //   const dataTmp = [...filteredData].filter((item) => (new Date(item.DateDue)).toDateString() === today.toDateString());
+                              //   return [...dataTmp].sort((a, b) =>
+                              //   (
+                              //                       ((b.DateDue!==null && b.DateDue !== "") 
+                              //                       ? (new Date(String(b.DateDue).replace('T', ' ').replace(', ', ' ')))
+                              //                       : "")
+                              //                     -
+                              //                       ((a.DateDue !== null && a.DateDue !== "")
+                              //                       ? (new Date(String(a.DateDue.replace('T', ' ').replace(', ', ' '))))
+                              //                       : "")
+                              //                     ));
+                              
+                              case 'date_due':
+                                return [...filteredData].sort((a, b) => (String(a.DateDue).localeCompare(String(b.DateDue))));
+
+                              case 'date_update':
+                              default:
+                                return [...filteredData].sort((a, b) => 
+                                                  (
+                                                    ((b.LastUpdateDate && b.LastUpdateDate !== "") && (a.LastUpdateDate && a.LastUpdateDate !== "")
+                                                    ? String(b.LastUpdateDate).localeCompare(String(a.LastUpdateDate))
+                                                    : ""
+                                                  )));
+                            }
+
+                            //** Filter by List Type */
+                            function setFilterListTypeQuery(allData) 
+                            {
+                              var filters = [];
+                              var result = [];
+                              
+
+                              for (let i=0; i<currentFilterListTypeValue.length; i++)
+                              {
+                                const filterItem = currentFilterListTypeValue[i];
+                                var data = [];
+
+                                switch (filterItem.value)
+                                {
+                                  case listTypesEn.Reminder:
+                                  case listTypesEn.Note:
+                                  case listTypesEn.Task:
+                                  case listTypesEn.Event:
+                                  case listTypesEn.Work:
+                                  case listTypesEn.Recipe:
+                                  case listTypesEn.ShopList:
+                                    data = allData.filter((item) => item.ListTypeID === filterItem.value);
+                                    break;
+
+                                  default:
+                                    break;
+                                } 
+
+                                filters.push(data);
+
+                              }
+
+                              for (const data of filters)
+                              {
+                                result.push(...data);
+                              }
+
+                              if (filters.length===0)
+                              {
+                                result = allData;
+                              }
+                             
+                           
+                              return result;
+                            }
+
+                            //** Filter by List Type */
+                            function setFilterStatusQuery(allData) 
+                            {
+                              var filters = [];
+                              var result = [];
+                              
+
+                              for (let i=0; i<currentFilterStatusValue.length; i++)
+                              {
+                                const filterItem = currentFilterStatusValue[i];
+                                var data = [];
+
+                                switch (filterItem.value)
+                                {
+                                  case statusesEn.Not_done:
+                                  case statusesEn.Done_partially:
+                                  case statusesEn.Archived:
+                                  case statusesEn.Done:
+                                    data = allData.filter((item) => item.StatusID === filterItem.value);
+                                    break;
+
+                                  case 98:
+                                    data = allData.filter((item) => item.StatusID !== statusesEn.Archived);
+                                    break;
+
+                                  // All
+                                  case 99:
+                                    //data = allData;
+                                    break;
+
+                                  default:
+                                    break;
+                                } 
+
+                                filters.push(data);
+                              }
+
+
+                              for (const data of filters)
+                              {
+                                result.push(...data);
+                              }
+
+                              if (filters.length===0)
+                              {
+                                result = allData;
+                              }
+
+                           
+                              return result;
+                            }
+
+                            function getDateFilter( allData )
+                            {
+                              var result = allData;
+
+
+                              if (dateDueFrom || dateDueUntil)
+                              {
+                                // "a" comes before "c"
+                                // console.log("a".localeCompare("c")); // -1 (or another negative number)
+                                // // "c" comes after "a"
+                                // console.log("c".localeCompare("a")); // 1 (or another positive number)
+                                // // Strings are equal
+                                // console.log("a".localeCompare("a")); // 0
+                                if (dateDueFrom && dateDueUntil)
+                                {
+                                  const dateFrom = Globals.dateSetFormatLatin(new Date(dateDueFrom), false);
+                                  const dateUntil = Globals.dateSetFormatLatin(new Date(dateDueUntil), false);
+                                  result = allData.filter((item) => 
+                                                    (
+                                                      (String(item.DateDue).substring(0, 10).localeCompare(dateFrom) === 1)  &&  
+                                                      (String(item.DateDue).substring(0, 10).localeCompare(dateUntil) === -1)
+                                                    ) 
+                                                    ||
+                                                    (
+                                                      (String(item.DateDue).substring(0, 10).localeCompare(dateFrom) === 0) ||
+                                                      (String(item.DateDue).substring(0, 10).localeCompare(dateUntil) === 0)
+                                                    ));
+                                }
+                                else if (dateDueFrom)
+                                {
+                                  const dateFrom = Globals.dateSetFormatLatin(new Date(dateDueFrom), false);
+                                  result = allData.filter((item) => (String(item.DateDue).substring(0, 10).localeCompare(dateFrom) === 1) || (String(item.DateDue).substring(0, 10).localeCompare(dateFrom) === 0));
+                                }
+                                else if (dateDueUntil)
+                                {
+                                  const dateUntil = Globals.dateSetFormatLatin(new Date(dateDueUntil), false);
+                                  result = allData.filter((item) => (String(item.DateDue).substring(0, 10).localeCompare(dateUntil) === -1) || (String(item.DateDue).substring(0, 10).localeCompare(dateUntil) === 0));
+                                }
+                                
+
+                                setSortBy('date_due');
+
+                                return result;
+                              }
+
+
+                              return result;
+                            }
+
+                          }, [data, sortBy, currentFilterListTypeValue, currentFilterStatusValue, dateDueFrom, dateDueUntil]);
+
+
+
   function handleChangeSort(text)
   {
-    //e.preventDefault();
-
     if (text === 'date_update')
     {
       setIsWithArchive(!isWithArchive);
@@ -1295,10 +1296,20 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
 
   function handleFilterToday()
   {
-    var date = new Date();
-    date = Globals.dateSetFormatLatin(date, false);
-    setDateDueFrom(date);
-    setDateDueUntil(date);
+    if (dateDueFrom || dateDueUntil || currentFilterListTypeValue.length>0 || currentFilterStatusValue.length>0)
+    {
+      setDateDueFrom("");
+      setDateDueUntil("");
+      setCurrentFilterListTypeValue([]);
+      setCurrentFilterStatusValue([]);
+    }
+    else
+    {
+      var date = new Date();
+      date = Globals.dateSetFormatLatin(date, false);
+      setDateDueFrom(date);
+      setDateDueUntil(date);
+    }
   }
 
   // async function handleInsert()
@@ -1315,17 +1326,18 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
     onSelectedItem(itemObject);
   }
 
-  function handleFilterChange(selectedValues)
+  function handleFilterLitTypeChange(selectedValues)
   {
-    setCurrentFilterValue(selectedValues);
-    //setDateFilter(null);
+    setCurrentFilterListTypeValue(selectedValues);
   }
-  
  
-
+  function handleFilterStatusChange(selectedValues)
+  {
+    setCurrentFilterStatusValue(selectedValues);
+  }
   // const getFilterQuery = (record) => 
   // {
-  //   var result = (currentFilterValue.length === 0);
+  //   var result = (currentFilterListTypeValue.length === 0);
 
 
   //   if (result)
@@ -1333,9 +1345,9 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
   //     return true;
   //   }
 
-  //   for (let i=0; i<currentFilterValue.length; i++)
+  //   for (let i=0; i<currentFilterListTypeValue.length; i++)
   //   {
-  //     const item = currentFilterValue[i];
+  //     const item = currentFilterListTypeValue[i];
       
   //     switch (item.value)
   //     {
@@ -1391,19 +1403,15 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
 
   function handleChangeDateFromFilter(date)
   {
-    // const index = currentFilterValue.findIndex((item) => item.value === 97);
-
-    if (currentFilterValue.length===0)
+    if (currentFilterListTypeValue.length===0)
     {
-      setCurrentFilterValue([]);
+      setCurrentFilterListTypeValue([]);
     }
-    
-    // if (index === -1)
-    // {
-    //   const tmp = [...currentFilterValue, {label: 'בטווח תאריכים', value: 97}];
-    //   setCurrentFilterValue(tmp);
-    // }
-  
+    if (currentFilterStatusValue.length===0)
+    {
+      setCurrentFilterStatusValue([]);
+    }
+
     if (date && date !== "")
     {
       setDateDueFrom(date);
@@ -1412,29 +1420,19 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
     {
       setDateDueFrom(null);
     }
-
-    // if (index > -1 && (date===null || date==="") && dateDueUntil===null)
-    // {
-    //   const newArrayMe = currentFilterValue.filter((item) => item.value !== 97);
-    //   setCurrentFilterValue(newArrayMe);
-    // }
   }
 
   function handleChangeDateUntilFilter(date)
   {
-    // const index = currentFilterValue.findIndex((item) => item.value === 97);
-
-    if (currentFilterValue.length===0)
+    if (currentFilterListTypeValue.length===0)
     {
-      setCurrentFilterValue([]);
+      setCurrentFilterListTypeValue([]);
     }
-    
-    // if (index === -1)
-    // {
-    //   const tmp = [...currentFilterValue, {label: 'בטווח תאריכים', value: 97}];
-    //   setCurrentFilterValue(tmp);
-    // }
-  
+    if (currentFilterStatusValue.length===0)
+    {
+      setCurrentFilterStatusValue([]);
+    }
+
     if (date && date !== "")
     {
       setDateDueUntil(date);
@@ -1443,12 +1441,6 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
     {
       setDateDueUntil(null);
     }
-
-    // if (index > -1 && dateDueFrom===null && (date===null || date===""))
-    // {
-    //   const newArrayMe = currentFilterValue.filter((item) => item.value !== 97);
-    //   setCurrentFilterValue(newArrayMe);
-    // }
   }
 
 
@@ -1456,42 +1448,58 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
 
   return (
     
-      <div style={{display: 'flex', flexDirection: 'column', gap: '3px', width: '100%', height: '100%', padding: '0px', margin: '0px'}}>
+      <div style={{display: 'flex', flexDirection: 'column', gap: '7px', width: '100%', height: '100%', padding: '0px', margin: '0px'}}>
 
-        {/* Fiter panel */}
-        <div style={{display: 'flex', flexDirection: 'column', gap: '5px', width: '40.0vw', top: '1px', paddingBottom: '5px'}}>
-          
-          {/* Buttons, Filter panel  */}
-          <div style={{display: 'flex', flexDirection: 'column', gap: '15px', width: '33.9vw', height: '90px', marginRight: '28px', paddingLeft: '5px', paddingRight: '5px', paddingBottom: '49px', direction: 'rtl', backgroundColor: filterPanelBackcolor}}>
-            <p style={{color: 'yellow', fontSize: '22px', fontWeight: '550', textAlign: 'center'}}>סינון נתונים</p>
-            <div style={{display: 'flex', flexDirection: 'row', gap: '6px', justifyContent: 'right', paddingLeft: '5px', paddingRight: '10px', direction: 'rtl'/* , backgroundColor: filterPanelBackcolor */}}>
-              <Select 
-                    name="subjects"
-                    value={currentFilterValue}
-                    options={styleFilter} 
-                    defaultValue={currentFilterValue}
-                    isMulti                                                                                                        
-                    closeMenuOnSelect={true}
-                    onChange={(items) => handleFilterChange(items)}
-                    isClearable={true}
-                    isRtl={true}
-                    placeholder='סנן ע״פ סוג-פריט'
-                    styles={colourStyles}/>
+        {/* Buttons, Filter panel  */}
+        <div style={{display: 'flex', flexDirection: 'column', gap: '15px', width: '33.7vw', height: '13.0vh', marginRight: '30px', paddingLeft: '5px', paddingRight: '5px', direction: 'rtl', textAlign: 'right', border: '2px solid #212020', backgroundColor: filterPanelBackcolor}}>
+          <p style={{color: 'yellow', fontSize: '22px', fontWeight: '550', textAlign: 'center'}}>סינון נתונים</p>
+          <div style={{display: 'flex', flexDirection: 'row', gap: '2px', justifyContent: 'right', /* width: '33.7vw', */ paddingLeft: '5px', paddingRight: '5px', direction: 'rtl', textAlign: 'right'/* , backgroundColor: 'yellow' */}}>
+            <Select 
+                  name="cmbListType"
+                  value={currentFilterListTypeValue}
+                  options={filterListTypeData} 
+                  defaultValue={currentFilterListTypeValue}
+                  isMulti                                                                                                        
+                  closeMenuOnSelect={true}
+                  onChange={(items) => handleFilterLitTypeChange(items)}
+                  isClearable={true}
+                  isRtl={true}
+                  placeholder='סנן ע״פ סוג-פריט'
+                  styles={comboStyles}/>
+            
+            <div style={{display: 'flex', gap: '7px'}}>
               <label style={{color: filterPanelForeColor, fontSize: '19px', alignSelf: 'center'}}>מתאריך:</label>
               <input id="txt_dateDueFrom"  type="date" value={dateDueFrom} style={{width: '150px', height: '39px', backgroundColor: filterButtonBackcolor}} onChange={(e) => handleChangeDateFromFilter(e.target.value)}></input>
+            </div>
+            <div style={{display: 'flex', gap: '7px'}}>
               <label style={{color: filterPanelForeColor, fontSize: '19px', paddingRight: '20px', alignSelf: 'center'}}>עד:</label>
               <input id="txt_dateDueUntil" type="date" value={dateDueUntil} style={{width: '150px', height: '39px', backgroundColor: filterButtonBackcolor}} onChange={(e) => handleChangeDateUntilFilter(e.target.value)}></input>
             </div>
           </div>
-         
-          {/* Search */}
-          <input type='text'  value={searchText} 
-                              placeholder='הקלד טקסט לחיפוש'  
-                              onChange={(e) => setSearchText(e.target.value)}  
-                              style={{fontSize: '21px', height: '38px', width: '33.7vw', marginRight: '30px', borderBottom: '1px solid #363434', borderRight: '1px solid #363434', backgroundColor: 'rgba(113, 150, 187, 0.5)'}}>
-          </input>
-        </div>
 
+          <div style={{display: 'flex', flexDirection: 'row', gap: '2px', justifyContent: 'space-between', /* width: '33.7vw', */ paddingLeft: '5px', paddingRight: '5px', direction: 'rtl', textAlign: 'right'}}>
+            <Select 
+                  name="statuses"
+                  value={currentFilterStatusValue}
+                  options={filterStatusesData} 
+                  defaultValue={currentFilterStatusValue}
+                  isMulti                                                                                                        
+                  closeMenuOnSelect={true}
+                  onChange={(items) => handleFilterStatusChange(items)}
+                  isClearable={true}
+                  isRtl={true}
+                  placeholder='סנן ע״פ סטטוס'
+                  styles={comboStyles}/>
+            {/* <label style={{color: filterPanelForeColor, fontSize: '19px', alignSelf: 'center'}}>חפש טקסט:</label> */}
+            {/* Search */}
+            <input type='text'  value={searchText} 
+                                placeholder='הקלד טקסט לחיפוש'  
+                                onChange={(e) => setSearchText(e.target.value)}  
+                                style={{fontSize: '21px', width: '200px', height: '38px', marginRight: '70px', backgroundColor: filterButtonBackcolor}}></input>     
+                                {/* backgroundColor: 'rgba(113, 150, 187, 0.5)'}}> */}
+            <button type='button' style={{marginRight: '40px', justifyContent: 'end'}} onClick={(e) => handleFilterToday()}>{(dateDueFrom || dateDueUntil || currentFilterListTypeValue.length>0 || currentFilterStatusValue.length>0) ? 'נקה סינון' : 'רק להיום'}</button>
+          </div>
+        </div>
 
         {/* List of item, Sort panel */}
         <div style={{display: 'flex', flexDirection: 'column', gap: '8px', width: '34.0vw'}}>
@@ -1526,21 +1534,9 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
           </div>
 
 
-          {/* Sort panel */}
-          <div style={{display: 'flex', flexDirection: 'column', gap: '15px', width: '33.7vw', height: '90px', marginRight: '28px', paddingBottom: '9px', paddingTop: '5px', direction: 'rtl', backgroundColor: filterPanelBackcolor}}> 
-              <p style={{color: 'yellow', fontSize: '22px', fontWeight: '550', alignSelf: 'center'}}>מיון נתונים ע״פ</p>
-              <div style={{display: 'flex', flexDirection: 'row', gap: '15px', justifyContent: 'start', paddingLeft: '15px', paddingRight: '15px', direction: 'rtl', textAlign: 'right'/* , backgroundColor: 'green' */}}>
-                <button type='button' style={{backgroundColor: filterButtonBackcolor}} onClick={(e) => handleChangeSort('title')}>כותרת</button>
-                <button type='button' style={{backgroundColor: filterButtonBackcolor}} onClick={(e) => handleChangeSort('date_due')}>תאריך ביצוע</button>
-                <button type='button' style={{backgroundColor: filterButtonBackcolor}} onClick={(e) => handleChangeSort('date_update')}>תאריך עדכון אחרון</button>
-                <button type='button' style={{backgroundColor: filterButtonBackcolor}} onClick={(e) => handleChangeSort('list_type')}>סוג פריט</button>
-                <button type='button' style={{backgroundColor: filterButtonBackcolor}} onClick={(e) => handleFilterToday()}>היום</button>
-              </div>
-          </div>
-
-
+         
          {/* Footer */}
-          <div style={{display: 'flex', flexDirection: 'row', gap: '10px', justifyContent: 'center', paddingRight: '25px', fontSize: '22px'}}>
+          <div style={{display: 'flex', flexDirection: 'row', gap: '10px', justifyContent: 'right', paddingRight: '30px', fontSize: '22px'}}>
             <label style={{color: 'white', direction: 'rtl', textAlign: 'right'}}>
                 <span>מס׳ פריטים:</span>  
                 &nbsp;
@@ -1555,9 +1551,20 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
             </label>
             &nbsp;&nbsp;
             <label style={{color: 'white', direction: 'rtl', textAlign: 'right'}}>
-                <span style={{color: 'white', fontWeight: '700px'}}>{(currentFilterValue.findIndex((item) => item.value === 98) === -1 ? 'עם ארכיון' : 'ללא ארכיון')}</span>  
+                <span style={{color: 'white', fontWeight: '700px'}}>{(currentFilterListTypeValue.findIndex((item) => item.value === 98) === -1 ? 'עם ארכיון' : 'ללא ארכיון')}</span>  
             </label>
           </div>
+        </div>
+
+        {/* Sort panel */}
+        <div style={{display: 'flex', flexDirection: 'column', gap: '15px', width: '33.7vw', height: '8.5vh', marginRight: '30px', paddingBottom: '30px', paddingTop: '5px', direction: 'rtl', border: '2px solid #212020', backgroundColor: filterPanelBackcolor}}> 
+            <p style={{color: 'yellow', fontSize: '22px', fontWeight: '550', alignSelf: 'center'}}>מיון נתונים ע״פ</p>
+            <div style={{display: 'flex', flexDirection: 'row', gap: '15px', justifyContent: 'start', paddingLeft: '15px', paddingRight: '15px', direction: 'rtl', textAlign: 'right'/* , backgroundColor: 'green' */}}>
+              <button type='button' style={{backgroundColor: filterButtonBackcolor}} onClick={(e) => handleChangeSort('title')}>כותרת</button>
+              <button type='button' style={{backgroundColor: filterButtonBackcolor}} onClick={(e) => handleChangeSort('date_due')}>תאריך ביצוע</button>
+              <button type='button' style={{backgroundColor: filterButtonBackcolor}} onClick={(e) => handleChangeSort('date_update')}>תאריך עדכון אחרון</button>
+              <button type='button' style={{backgroundColor: filterButtonBackcolor}} onClick={(e) => handleChangeSort('list_type')}>סוג פריט</button>
+            </div>
         </div>
 
       </div>
@@ -1757,7 +1764,7 @@ function NoteScreen({ selectedItem, onSelectedItem, onSaveData, onSaveLookup })
     }
     
     
-    const colourStyles = {      /* StylesConfig<ColourOption, true> */
+    const comboStyles = {      /* StylesConfig<ColourOption, true> */
 
       control: (styles) => ({ ...styles, backgroundColor: 'rgb(254, 254, 255)', height: '30px', minWidth: '220px', color: 'blue', fontSize: '27px', textAlign: 'right', direction: 'rtl' }),
       option: (styles, { data, isDisabled, isFocused, isSelected }) => {
@@ -2321,7 +2328,7 @@ function NoteScreen({ selectedItem, onSelectedItem, onSaveData, onSaveLookup })
                       isClearable={true}
                       isRtl={true}
                       placeholder="בחר מילות-מפתח, תוויות"
-                      styles={colourStyles}/>}/>
+                      styles={comboStyles}/>}/>
                 <button type='button'  style={{width: '12px', height: '38px', alignSelf: 'AlignLeft', marginTop: '25px'}} onClick={(e) => handleAddLookupItem('תגים', 'TBL_Subjects', dataSubject)}>+</button>
               </div>
 

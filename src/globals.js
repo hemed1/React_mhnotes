@@ -1310,19 +1310,24 @@ export function ShowNotification1(message, targetDate)
 
 export async function mapToLookupObject(tableName, idFieldName = "ID", descFieldName = "Description")
 {
-  const date = await  GetTableDataSync(tableName);
+  const data = await  GetTableDataSync(tableName);
 
-  const dataTable = date.map((item) => 
-                  {
-                    return {
-                      label: item[descFieldName],
-                      value: item[idFieldName]
-                    };
-                  });
+  return ( lookupToMap(data, idFieldName, descFieldName) );
+}
+
+export function lookupToMap(data, idFieldName = "ID", descFieldName = "Description")
+{
+  const dataTable = data.map((item) => 
+                    {
+                      return {
+                        label: item[descFieldName],
+                        value: item[idFieldName]
+                      };
+                    });
 
   const result = [...dataTable].sort((a, b) => String(a.label).localeCompare(String(b.label))); 
 
-  return ( result );
+  return result;
 }
 
 export async function getFileContent( fileName ) 

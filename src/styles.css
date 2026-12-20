@@ -127,9 +127,18 @@ label {
   color: rgb(229, 221, 221);
 }
 
+/* select::placeholder {
+  color: #525354;
+  font-size: 7px;
+  font-weight: 500;
+  font-style: normal;
+  opacity: 1; 
+} 
+*/
+
 input::placeholder {
-  color: #85909e;
-  font-size: 22px;
+  color: #525354;
+  font-size: 17px;
   font-weight: 500;
   font-style: normal;
   opacity: 1; /* Fixes Firefox default opacity override */

@@ -1075,10 +1075,10 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
                               var filters = [];
                               var result = [];
                               
-                              if (currentFilterValue.length === 0)
-                              {
-                                return allData;
-                              }
+                              // if (currentFilterValue.length === 0)
+                              // {
+                              //   return allData;
+                              // }
                               
                               for (let i=0; i<currentFilterValue.length; i++)
                               {
@@ -1172,8 +1172,12 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
                                 result.push(...data);
                               }
 
+                              if (filters.length===0)
+                              {
+                                result = allData;
+                              }
 
-                              if (currentFilterValue.findIndex((item) => item.value === 97) > -1)
+                              if (dateDueFrom || dateDueUntil)
                               {
                                 // "a" comes before "c"
                                 // console.log("a".localeCompare("c")); // -1 (or another negative number)
@@ -1379,18 +1383,18 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
 
   function handleChangeDateFromFilter(date)
   {
-    const index = currentFilterValue.findIndex((item) => item.value === 97);
+    // const index = currentFilterValue.findIndex((item) => item.value === 97);
 
     if (currentFilterValue.length===0)
     {
       setCurrentFilterValue([]);
     }
     
-    if (index === -1)
-    {
-      const tmp = [...currentFilterValue, {label: 'בטווח תאריכים', value: 97}];
-      setCurrentFilterValue(tmp);
-    }
+    // if (index === -1)
+    // {
+    //   const tmp = [...currentFilterValue, {label: 'בטווח תאריכים', value: 97}];
+    //   setCurrentFilterValue(tmp);
+    // }
   
     if (date && date !== "")
     {
@@ -1401,27 +1405,27 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
       setDateDueFrom(null);
     }
 
-    if (index > -1 && (date===null || date==="") && dateDueUntil===null)
-    {
-      const newArrayMe = currentFilterValue.filter((item) => item.value !== 97);
-      setCurrentFilterValue(newArrayMe);
-    }
+    // if (index > -1 && (date===null || date==="") && dateDueUntil===null)
+    // {
+    //   const newArrayMe = currentFilterValue.filter((item) => item.value !== 97);
+    //   setCurrentFilterValue(newArrayMe);
+    // }
   }
 
   function handleChangeDateUntilFilter(date)
   {
-    const index = currentFilterValue.findIndex((item) => item.value === 97);
+    // const index = currentFilterValue.findIndex((item) => item.value === 97);
 
     if (currentFilterValue.length===0)
     {
       setCurrentFilterValue([]);
     }
     
-    if (index === -1)
-    {
-      const tmp = [...currentFilterValue, {label: 'בטווח תאריכים', value: 97}];
-      setCurrentFilterValue(tmp);
-    }
+    // if (index === -1)
+    // {
+    //   const tmp = [...currentFilterValue, {label: 'בטווח תאריכים', value: 97}];
+    //   setCurrentFilterValue(tmp);
+    // }
   
     if (date && date !== "")
     {
@@ -1432,11 +1436,11 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
       setDateDueUntil(null);
     }
 
-    if (index > -1 && dateDueFrom===null && (date===null || date===""))
-    {
-      const newArrayMe = currentFilterValue.filter((item) => item.value !== 97);
-      setCurrentFilterValue(newArrayMe);
-    }
+    // if (index > -1 && dateDueFrom===null && (date===null || date===""))
+    // {
+    //   const newArrayMe = currentFilterValue.filter((item) => item.value !== 97);
+    //   setCurrentFilterValue(newArrayMe);
+    // }
   }
 
 
@@ -1527,7 +1531,7 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
 
 
          {/* Footer */}
-          <div style={{display: 'flex', flexDirection: 'row', gap: '10px', height: '100px', justifyContent: 'center', paddingRight: '25px', fontSize: '22px'/* , backgroundColor: 'yellow' */}}>
+          <div style={{display: 'flex', flexDirection: 'row', gap: '10px', justifyContent: 'center', paddingRight: '25px', fontSize: '22px'}}>
             <label style={{color: 'white', direction: 'rtl', textAlign: 'right'}}>
                 <span>מס׳ פריטים:</span>  
                 &nbsp;

@@ -1293,6 +1293,14 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
     setSortBy(text);
   }
 
+  function handleFilterToday()
+  {
+    var date = new Date();
+    date = Globals.dateSetFormatLatin(date, false);
+    setDateDueFrom(date);
+    setDateDueUntil(date);
+  }
+
   // async function handleInsert()
   // {
   //     const itemObject = Note();
@@ -1519,13 +1527,14 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
 
 
           {/* Sort panel */}
-          <div style={{display: 'flex', flexDirection: 'column', gap: '15px', width: '33.7vw', height: '90px', marginRight: '28px', paddingBottom: '9px', direction: 'rtl', backgroundColor: filterPanelBackcolor}}> 
-              <p style={{color: 'yellow', fontSize: '22px', fontWeight: '550', alignSelf: 'center'}}>מיון נתונים</p>
+          <div style={{display: 'flex', flexDirection: 'column', gap: '15px', width: '33.7vw', height: '90px', marginRight: '28px', paddingBottom: '9px', paddingTop: '5px', direction: 'rtl', backgroundColor: filterPanelBackcolor}}> 
+              <p style={{color: 'yellow', fontSize: '22px', fontWeight: '550', alignSelf: 'center'}}>מיון נתונים ע״פ</p>
               <div style={{display: 'flex', flexDirection: 'row', gap: '15px', justifyContent: 'start', paddingLeft: '15px', paddingRight: '15px', direction: 'rtl', textAlign: 'right'/* , backgroundColor: 'green' */}}>
                 <button type='button' style={{backgroundColor: filterButtonBackcolor}} onClick={(e) => handleChangeSort('title')}>כותרת</button>
                 <button type='button' style={{backgroundColor: filterButtonBackcolor}} onClick={(e) => handleChangeSort('date_due')}>תאריך ביצוע</button>
                 <button type='button' style={{backgroundColor: filterButtonBackcolor}} onClick={(e) => handleChangeSort('date_update')}>תאריך עדכון אחרון</button>
                 <button type='button' style={{backgroundColor: filterButtonBackcolor}} onClick={(e) => handleChangeSort('list_type')}>סוג פריט</button>
+                <button type='button' style={{backgroundColor: filterButtonBackcolor}} onClick={(e) => handleFilterToday()}>היום</button>
               </div>
           </div>
 

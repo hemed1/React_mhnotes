@@ -9,12 +9,31 @@ const { getMessaging } = require("firebase-admin/messaging");
 
 const cron = require("node-cron");
 const serviceAccount = require("./serviceAccountKey.json");
+//const DatabaseConfig = require("./dataBasesConfig.js");
+
 
 // 4. Initialize the app correctly
-initializeApp({
-  credential: cert(serviceAccount),
-  databaseURL: "https://meirhemed-mhnotes-default-rtdb.firebaseio.com" // ⚠️ Replace with your actual DB URL
-});
+// console.log("getApps()" + getApps().length.toString());
+// console.log(serviceAccount.project_id);
+// console.log(DatabaseConfig);
+// //Object.keys(record).map(
+// // const choosenConfig = DatabaseConfig.find((item) => item.projectId === serviceAccount.project_id);
+// const url = serviceAccount.project_id;          //choosenConfig.databaseURL;
+// // console.log(choosenConfig);
+// const app = (getApps().length === 0) 
+//               ? initializeApp(
+//                   {
+//                     credential: cert(serviceAccount),
+//                     databaseURL: url
+//                     // databaseURL: "https://meirhemed-mhnotes-default-rtdb.firebaseio.com" // ⚠️ Replace with your actual DB URL
+//                   })
+//               : getApp();
+
+initializeApp(
+              {
+                credential: cert(serviceAccount),
+                databaseURL: "https://meirhemed-mhnotes-default-rtdb.firebaseio.com" // ⚠️ Replace with your actual DB URL
+              });
 
 // 5. Secure the database instance using the modern function
 const db = getDatabase();
@@ -66,20 +85,22 @@ cron.schedule("*/1 * * * *", async () =>
     for (const id in data) 
     {
       const reminder = data[id];
-      console.log(`Record ${id} -> scheduledTime:`, reminder.scheduledTime, typeof reminder.scheduledTime);
+      console.log(`Record ${id} -> scheduledTime:`, reminder.scheduledTime, typeof reminder.scheduledTime, "objectID: " + reminder.objectID.toString());
 
       const message = 
       {
         notification: 
         {
           title: "⏰ Reminder Notification!",
-          body: reminder.text
+          body: reminder.text,
         },
         data: 
         {
           title: "⏰ Reminder Notification!",
           body: reminder.text,
-          url: "/"
+          objectID: reminder.objectID.toString(),
+          firebaseID: reminder.firebaseID,
+          url: "?"
         },
         token: reminder.token
       };

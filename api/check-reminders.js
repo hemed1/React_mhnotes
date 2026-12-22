@@ -135,7 +135,7 @@ module.exports = async function handler(req, res)
       
       try 
       {
-        console.log("Open in loop - Dbs "+ ((i+1).toString() + "   Name: " + configs[i].name) + "   ProjectID" + configs[i].serviceAccount.project_id);
+        console.log("Open in loop - Dbs "+ ((i+1).toString() + "   Name: " + configs[i].name) + "   ProjectID: " + configs[i].serviceAccount.project_id);
         
         const app = getApp(configs[i].name); // Must pass the exact name string used in initializeApp
         const db = getDatabase(app);    // Works cleanly without needing a [DEFAULT] app
@@ -230,7 +230,7 @@ module.exports = async function handler(req, res)
             }
             catch (dbError) 
             {
-              console.error(`Error sendiing message to: ${url}:`, dbError);
+              console.error(`Error sendiing message to: ${configs[i].serviceAccount.project_id}:\n`, dbError);
               results.push({ url, error: dbError.message });
             }
         }

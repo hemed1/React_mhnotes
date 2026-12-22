@@ -38,7 +38,7 @@ module.exports = async function handler(req, res)
  
     console.log("databaseUrlsClean: " + databaseUrlsClean[0] + "***" + databaseUrlsClean[1] + "***" + databaseUrlsClean[2] +"***");
     console.log("firebaseConfigs: " + firebaseConfigs[0] + '\n' + firebaseConfigs[1]+ '\n');
-    console.log("serviceAccounts: " + serviceAccounts[0].project_id + '\n' + serviceAccounts[1].project_id + '\n' + + serviceAccounts[2].project_id);
+    console.log("serviceAccounts: " + String(serviceAccounts[0].project_id) + '\n' + String(serviceAccounts[1].project_id) + '\n' + String(serviceAccounts[2].project_id));
     //console.log("databaseUrlsClean: " + databaseUrlsClean[0] + "\n" + "serviceAccounts: " + serviceAccounts[0] + "\n" + "firebaseConfigs: " + firebaseConfigs[0]);
 
     //serviceAccounts = serviceAccounts.map((item) => JSON.parse(item));
@@ -135,7 +135,7 @@ module.exports = async function handler(req, res)
       
       try 
       {
-        console.log("Open in loop - Dbs"+ ((i+1).toString() + "  " + configs[i].name));
+        console.log("Open in loop - Dbs "+ ((i+1).toString() + "   Name: " + configs[i].name) + "   ProjectID" + configs[i].serviceAccount.project_id);
         
         const app = getApp(configs[i].name); // Must pass the exact name string used in initializeApp
         const db = getDatabase(app);    // Works cleanly without needing a [DEFAULT] app
@@ -225,7 +225,7 @@ module.exports = async function handler(req, res)
 
               await getMessaging(app).send(message);
 
-              await remindersRef.child(id).remove();
+              //TODO: await remindersRef.child(id).remove();
               sentCount++;
             }
             catch (dbError) 

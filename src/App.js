@@ -63,7 +63,7 @@ export default function App(/*  {dbData} */ )
   const dbData = {'dataNotes': dataNotes, 'dataBaseTable': dataBaseTable, 'dataChilds': dataChilds, 'dataListTypes': dataListTypes, 'dataStatuses': dataStatuses, 'dataSubject': dataSubject};
   const [selectedItem, setSelectedItem] = useState(null);
   //const [isWindowOpen, setIsWindowOpen] = useState(false);
-  const [data, setData] = useState(dbData);
+  const [data, setData] = useState(dbData);   //initDB());
   const [isShowGrid, setIsShowGrid] = useState(false);
   const [gridData, setGridData] = useState(null);
   const [selectedCode, setSelectedCode] = useState(2);
@@ -75,6 +75,10 @@ export default function App(/*  {dbData} */ )
   //const [isAddFromThisDevice, setIsAddFromThisDevice] = useState(false);
 
   const [token, setToken] = useState("");
+
+  // Get URL parameters like ?=dbIndex = 1
+  //checkUrlComeWithObjectID();
+  
   
   if (data !== null)
   {
@@ -236,12 +240,31 @@ export default function App(/*  {dbData} */ )
 
   }, [isShowPasswordScreen]);
 
-                                    
+  
+  async function initDB()
+  {
+      await checkUrlComeWithObjectID();
+      return dbData;
+  }
 
+  //** Get URL parameters like ?=dbIndex = 1 */
+  async function checkUrlComeWithObjectID()
+  {
+    // Get URL parameters like ?=dbIndex = 1
+    const queryParameters = new URLSearchParams(window.location.search)
+    const noteID = queryParameters.get("NoteID")
+    if (noteID && noteID!=="")
+    {
+        alert(noteID);
+        const record = await FirebaseHandle.GetQuerySync("TBL_Notes", "NoteID", "=", noteID);
+        setSelectedItem(record[0]);
+    }
+  }
 
   //** Save/Send scheduled Reminder notification*/
   const saveScheduleReminder = async (recordObject, saveMode) => 
   {
+      var result = true;
 
       if (!token /* || !reminderText || !scheduleDateTime */) 
       {
@@ -257,8 +280,12 @@ export default function App(/*  {dbData} */ )
       try 
       {
         // Convert selected date/time to a UNIX timestamp (milliseconds)
-        const targetTimestamp = new Date(recordObject.DateDue).getTime();
-        const textReminder = recordObject.DateDue + " - " + recordObject.Title;
+        var date = new Date(recordObject.DateDue);
+        // Less 1 hour before anothder reminder
+        //date.setHours(date.getHours() - 1);
+        var targetTimestamp = date.getTime();
+        var textReminder = recordObject.DateDue + " - " + recordObject.Title;
+        //var textReminder = "תזכורת בעוד שעה - " + recordObject.DateDue + " - " + recordObject.Title;
       
         var json =  {
                       token: token, 
@@ -266,7 +293,7 @@ export default function App(/*  {dbData} */ )
                       scheduledTime: targetTimestamp,
                       objectID: recordObject.NoteID,
                       firebaseID: recordObject.FirebaseID,
-                      url: "/NoteID=" + String(recordObject.NoteID)
+                      url: "?NoteID=" + String(recordObject.NoteID)
                     };
         var tableName = "TBL_Reminders";
 
@@ -280,14 +307,32 @@ export default function App(/*  {dbData} */ )
           }
         }
         
-        //** Add Record to Reminder table */
-        const newRecoredID = await FirebaseHandle.InsertRecord(tableName, json);
+        //** Add Record to Reminder table - 1 hour before */
+        var newRecoredID = await FirebaseHandle.InsertRecord(tableName, json);
+
+        // //** Add Record to Reminder table */
+        // targetTimestamp = new Date(recordObject.DateDue).getTime();
+        // textReminder = recordObject.DateDue + " - " + recordObject.Title;
+        // json =  {
+        //           token: token, 
+        //           text: textReminder, 
+        //           scheduledTime: targetTimestamp,
+        //           objectID: recordObject.NoteID,
+        //           firebaseID: recordObject.FirebaseID,
+        //           url: "?NoteID=" + String(recordObject.NoteID)
+        //         };
+        // newRecoredID = await FirebaseHandle.InsertRecord(tableName, json);
+        result = newRecoredID && newRecoredID!=="";
         
       } 
       catch (error) 
       {
+        result = false;
         console.error("Error saving to database:", error);
       }
+
+
+      return result;
   };
   
   /** Load data from DB when other device add/update records */
@@ -988,8 +1033,8 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
   const [sortBy, setSortBy] = useState('date_update'); 
   const [searchText, setSearchText] = useState('');
   const [isWithArchive, setIsWithArchive] = useState(false);
-  const [currentFilterListTypeValue, setCurrentFilterListTypeValue] = useState([/* {label: 'הכל, בלי ארכיון', value: 98} */]);
-  const [currentFilterStatusValue, setCurrentFilterStatusValue] = useState([]);
+  const [currentFilterListTypeValue, setCurrentFilterListTypeValue] = useState([]);
+  const [currentFilterStatusValue, setCurrentFilterStatusValue] = useState([{label: 'הכל, בלי ארכיון', value: 98}]);
   const [dateDueFrom, setDateDueFrom] = useState(null);
   const [dateDueUntil, setDateDueUntil] = useState(null);
 
@@ -999,13 +1044,13 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
   const filterListTypeData = 
   [
     // {label: 'בטווח תאריכים', value: 97},
-    {label: 'סוג פריט: ' + dataListTypes.find((item) => item.value===listTypesEn.Task).label, value: listTypesEn.Task},
-    {label: 'סוג פריט: ' + dataListTypes.find((item) => item.value===listTypesEn.Note).label, value: listTypesEn.Note},
-    {label: 'סוג פריט: ' + dataListTypes.find((item) => item.value===listTypesEn.Reminder).label, value: listTypesEn.Reminder},
-    {label: 'סוג פריט: ' + dataListTypes.find((item) => item.value===listTypesEn.Work).label, value: listTypesEn.Work},
-    {label: 'סוג פריט: ' + dataListTypes.find((item) => item.value===listTypesEn.Event).label, value: listTypesEn.Event},
-    {label: 'סוג פריט: ' + dataListTypes.find((item) => item.value===listTypesEn.Recipe).label, value: listTypesEn.Recipe},
-    {label: 'סוג פריט: ' + dataListTypes.find((item) => item.value===listTypesEn.ShopList).label, value: listTypesEn.ShopList},
+    {label: dataListTypes.find((item) => item.value===listTypesEn.Task).label, value: listTypesEn.Task},
+    {label: dataListTypes.find((item) => item.value===listTypesEn.Note).label, value: listTypesEn.Note},
+    {label: dataListTypes.find((item) => item.value===listTypesEn.Reminder).label, value: listTypesEn.Reminder},
+    {label: dataListTypes.find((item) => item.value===listTypesEn.Work).label, value: listTypesEn.Work},
+    {label: dataListTypes.find((item) => item.value===listTypesEn.Event).label, value: listTypesEn.Event},
+    {label: dataListTypes.find((item) => item.value===listTypesEn.Recipe).label, value: listTypesEn.Recipe},
+    {label: dataListTypes.find((item) => item.value===listTypesEn.ShopList).label, value: listTypesEn.ShopList},
     
   ]
   const filterStatusesData = 
@@ -1019,7 +1064,7 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
   ]
   const comboStyles = {      /* StylesConfig<ColourOption, true> */
 
-      control: (styles) => ({ ...styles, backgroundColor: filterButtonBackcolor, height: '38px', minWidth: '270px', color: 'blue', fontSize: '20px', textAlign: 'right', direction: 'rtl', boxShadow: '5px 4px 5px rgba(90, 90, 94, 0.6)' }),
+      control: (styles) => ({ ...styles, backgroundColor: filterButtonBackcolor, height: '38px', minWidth: '255px', color: 'blue', fontSize: '20px', textAlign: 'right', direction: 'rtl', boxShadow: '5px 4px 5px rgba(90, 90, 94, 0.6)' }),
       option: (styles, { data, isDisabled, isFocused, isSelected }) => {
         const color = '#7a769e';
         return {
@@ -1154,7 +1199,7 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
                                   case listTypesEn.Work:
                                   case listTypesEn.Recipe:
                                   case listTypesEn.ShopList:
-                                    data = allData.filter((item) => item.ListTypeID === filterItem.value);
+                                    data = allData.filter((item) => Number(item.ListTypeID) === filterItem.value);
                                     break;
 
                                   default:
@@ -1495,7 +1540,7 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
             <input type='text'  value={searchText} 
                                 placeholder='הקלד טקסט לחיפוש'  
                                 onChange={(e) => setSearchText(e.target.value)}  
-                                style={{fontSize: '21px', width: '200px', height: '38px', marginRight: '70px', backgroundColor: filterButtonBackcolor}}></input>     
+                                style={{fontSize: '21px', width: '200px', height: '38px', marginRight: '68px', backgroundColor: filterButtonBackcolor}}></input>     
                                 {/* backgroundColor: 'rgba(113, 150, 187, 0.5)'}}> */}
             <button type='button' style={{marginRight: '40px', justifyContent: 'end'}} onClick={(e) => handleFilterToday()}>{(dateDueFrom || dateDueUntil || currentFilterListTypeValue.length>0 || currentFilterStatusValue.length>0) ? 'נקה סינון' : 'רק להיום'}</button>
           </div>
@@ -2190,8 +2235,8 @@ function NoteScreen({ selectedItem, onSelectedItem, onSaveData, onSaveLookup })
     {
       values['Title'] = String(title).trim();
       values['Description'] = String(desc).trim();
-      values['ListTypeID'] = typeListID;
-      values['StatusID'] = statusID;
+      values['ListTypeID'] = Number(typeListID);
+      values['StatusID'] = Number(statusID);
       values['DateDue'] = String(dateDue).replace('T', ' ');
       values['FirebaseID'] = firebaseID;
       values['SubjectLabels'] = subjects;
@@ -2300,6 +2345,7 @@ function NoteScreen({ selectedItem, onSelectedItem, onSaveData, onSaveLookup })
                 <label style={{fontSize: '19px', alignSelf: 'end'}}>מזהה: {noteID}</label>
               </div>
              
+              {/* ListType, Status combos */}
               <div style={{display: 'flex', flexDirection: 'row', rowGap: '6px', justifyContent: 'space-between'}}>
                 <Globals.FieldInScreen  captionText="סוג פריט"  fieldID="txt_typeListID" 
                   control={<Globals.FillCombox id="txt_typeListID"  data={dataListTypes} defaultValue={typeListID} style={{width: '250px', fontSize: '19px'}} onChangeFunc={setTypeListID}/>}

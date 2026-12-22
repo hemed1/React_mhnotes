@@ -64,7 +64,9 @@ self.addEventListener("push", function (event)
 // 5. Handle notification clicks
 self.addEventListener("notificationclick", function (event) 
 {
-  let url = event.notification.data?.url || "/";
+  //console.log(event.notification);
+  let url = event.notification.data?.url || "?";
+  console.log("When Click on notification. url: " + url);
   //url += String(url).endsWith("/") ? "" : "/";
   const objectID = String(event.notification.data?.objectID ?? "0");
   const firebaseID = String(event.notification.data?.firebaseID ?? "");

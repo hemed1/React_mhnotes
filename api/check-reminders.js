@@ -221,11 +221,11 @@ module.exports = async function handler(req, res)
             
             try
             {
-              console.log("Sending message... " + reminder.text, "objectID: " + objectID, "firebaseID: " + firebaseID);
+              console.log("Sending message... " + reminder.text, ", objectID: " + objectID, ", firebaseID: " + firebaseID);
 
               await getMessaging(app).send(message);
 
-              //TODO: await remindersRef.child(id).remove();
+              await remindersRef.child(id).remove();
               sentCount++;
             }
             catch (dbError) 

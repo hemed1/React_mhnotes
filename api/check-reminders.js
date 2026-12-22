@@ -36,9 +36,9 @@ module.exports = async function handler(req, res)
     var serviceAccounts     = rawServiceAccounts.split("?");  
     serviceAccounts         = serviceAccounts.map((item) => JSON.parse(item));
  
-    console.log("databaseUrlsClean: " + databaseUrlsClean[0] + '\n' + databaseUrlsClean[1]+ '\n');
+    console.log("databaseUrlsClean: " + databaseUrlsClean[0] + "***" + databaseUrlsClean[1] + "***" + databaseUrlsClean[2] +"***");
     console.log("firebaseConfigs: " + firebaseConfigs[0] + '\n' + firebaseConfigs[1]+ '\n');
-    console.log("serviceAccounts: " + serviceAccounts[0] + '\n' + serviceAccounts[1] + '\n');
+    console.log("serviceAccounts: " + serviceAccounts[0].project_id + '\n' + serviceAccounts[1].project_id + '\n' + + serviceAccounts[2].project_id);
     //console.log("databaseUrlsClean: " + databaseUrlsClean[0] + "\n" + "serviceAccounts: " + serviceAccounts[0] + "\n" + "firebaseConfigs: " + firebaseConfigs[0]);
 
     //serviceAccounts = serviceAccounts.map((item) => JSON.parse(item));
@@ -51,7 +51,7 @@ module.exports = async function handler(req, res)
 
 
      //** Open all Apps */
-    console.log('Open all Apps...');
+    console.log('Check all DBs...');
     var apps = [];
     var configs = [];
 
@@ -94,6 +94,7 @@ module.exports = async function handler(req, res)
           },
           name
         );
+        console.log("Opened db: " + name);
         apps.push(app);
       }
     });
@@ -119,7 +120,7 @@ module.exports = async function handler(req, res)
     //   // return acc;
     // }, {});
 
-    console.log('All Apps are opened; ' + apps.length.toString());
+    console.log('All DBs are opened; ' + apps.length.toString());
 
 
 
@@ -134,7 +135,7 @@ module.exports = async function handler(req, res)
       
       try 
       {
-        console.log("Open in loop - App"+ ((i+1).toString()));
+        console.log("Open in loop - Dbs"+ ((i+1).toString() + "  " + configs[i].name));
         
         const app = getApp(configs[i].name); // Must pass the exact name string used in initializeApp
         const db = getDatabase(app);    // Works cleanly without needing a [DEFAULT] app
@@ -172,8 +173,6 @@ module.exports = async function handler(req, res)
         //                               }
         // );
 
-        
-
         const data = snapshot.val();      // dataItems
         //console.log("After search records, find "+ Object.keys(data).length.toString() + "records");
         
@@ -190,8 +189,7 @@ module.exports = async function handler(req, res)
           // console.log("App Options ProjectId:", app.options.credential.projectId);
           // console.log("Database URL:", configs[i].databaseURL);
           // console.log("Reminder ID:", id);
-          // console.log("Token (first 25 chars):", reminder.token?.substring(0, 25));
-
+          console.log("Token:", reminder.token/* .substring(0, 25) */);
 
           const objectID = String(reminder.objectID ?? "0");
           const firebaseID = String(reminder.firebaseID ?? "");
@@ -200,7 +198,6 @@ module.exports = async function handler(req, res)
           if (!reminder.token) 
             {
               console.error(`Error: No Token for: ${url}:`);
-              //await remindersRef.child(id).remove();
               continue;
             }
             
@@ -217,14 +214,14 @@ module.exports = async function handler(req, res)
                 body: reminder.text,
                 objectID: objectID,
                 firebaseID: firebaseID, 
-                url: "/NoteID=" + objectID,
+                url: "?NoteID=" + objectID,
               },
               token: reminder.token,
             };
             
             try
             {
-              console.log("Sending message... " + reminder.text);
+              console.log("Sending message... " + reminder.text, "objectID: " + objectID, "firebaseID: " + firebaseID);
 
               await getMessaging(app).send(message);
 

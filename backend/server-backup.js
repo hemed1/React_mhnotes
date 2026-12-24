@@ -59,7 +59,8 @@ console.log("Scheduler backend worker initialized successfully!");
 cron.schedule("*/1 * * * *", async () => 
 {
   console.log("Checking for due reminders...");
-  const now = Date.now();
+  const now = dateSetFormatLatin(Date.now());
+  console.log("Now: " + now);
 
 
   try 
@@ -85,7 +86,15 @@ cron.schedule("*/1 * * * *", async () =>
     for (const id in data) 
     {
       const reminder = data[id];
-      console.log(`Record ${id} -> scheduledTime:`, reminder.scheduledTime, typeof reminder.scheduledTime, "objectID: " + reminder.objectID.toString());
+
+      console.log("scheduledTime: " + String(reminder.scheduledTime));
+      if (typeof reminder.scheduledTime === 'number') 
+      {
+        console.log("Convert Old date from number to string");
+        reminder.scheduledTime = dateSetFormatLatin(reminder.scheduledTime);
+        //return Number.isFinite(value);
+      }
+      console.log(`Record ${id} -> scheduledTime:`, reminder.scheduledTime, "objectID: " + reminder.objectID.toString());
 
       const message = 
       {
@@ -121,5 +130,32 @@ cron.schedule("*/1 * * * *", async () =>
     }
   } catch (error) {
     console.error("Error running cron reminder check:", error);
+  }
+
+  const isNumeric = (value) => 
+  {
+    if (typeof value === 'number') 
+    {
+      return Number.isFinite(value);
+    }
+    if (typeof value === 'string' && value.trim() !== '') 
+    {
+      return Number.isFinite(Number(value));
+    }
+    return false;
+  };
+
+  function dateSetFormatLatin(date, isWithTimes = false)
+  {
+    var result = new Date(date);
+    var res = '';
+
+    res = String(result.getFullYear()) + '-' + String(result.getMonth() + 1).padStart(2, '0') + '-' + String(result.getDate()).padStart(2, '0');
+    if (isWithTimes)
+    {
+      res += ' ' + String(result.getHours()).padStart(2, '0') + ':' + String(result.getMinutes()).padStart(2, '0');
+    }
+
+    return res;
   }
 });

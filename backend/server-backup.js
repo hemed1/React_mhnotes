@@ -59,7 +59,7 @@ console.log("Scheduler backend worker initialized successfully!");
 cron.schedule("*/1 * * * *", async () => 
 {
   console.log("Checking for due reminders...");
-  const now = dateSetFormatLatin(Date.now());
+  const now = dateSetFormatLatin(new Date(), true);     //Date.now()
   console.log("Now: " + now);
 
 

@@ -126,7 +126,7 @@ module.exports = async function handler(req, res)
 
 
     var results = [];
-    const now = Date.now();
+    const now = dateSetFormatLatin(Date.now());
     
     // 5. Loop on All Apps, Url's
     for (let i = 0; i < databaseUrlsClean.length; i++) 
@@ -180,27 +180,27 @@ module.exports = async function handler(req, res)
 
         for (const id in data) 
         {
-          const reminder = data[id];
+            const reminder = data[id];
 
-          //TODO: Just when need Check
-          // console.log("--- SENDING DEBUG ---");
-          // console.log("Loop Index:", i);
-          // console.log("App Name:", app.name);
-          // console.log("App Options ProjectId:", app.options.credential.projectId);
-          // console.log("Database URL:", configs[i].databaseURL);
-          // console.log("Reminder ID:", id);
-          console.log("Token:", reminder.token/* .substring(0, 25) */);
+            //TODO: Just when need Check
+            // console.log("--- SENDING DEBUG ---");
+            // console.log("Loop Index:", i);
+            // console.log("App Name:", app.name);
+            // console.log("App Options ProjectId:", app.options.credential.projectId);
+            // console.log("Database URL:", configs[i].databaseURL);
+            // console.log("Reminder ID:", id);
+            //console.log("Token:", reminder.token/* .substring(0, 25) */);
 
-          const objectID = String(reminder.objectID ?? "0");
-          const firebaseID = String(reminder.firebaseID ?? "");
-          
-          // Skip if token is missing
-          if (!reminder.token) 
+            const objectID = String(reminder.objectID ?? "0");
+            const firebaseID = String(reminder.firebaseID ?? "");
+            
+            // Skip if token is missing
+            if (!reminder.token) 
             {
               console.error(`Error: No Token for: ${url}:`);
               continue;
             }
-            
+              
             const message = 
             {
               notification: 
@@ -271,6 +271,20 @@ module.exports = async function handler(req, res)
     return res.status(500).json({ error: error.message });
   }
 
+
+  function dateSetFormatLatin(date, isWithTimes = false)
+  {
+    var result = new Date(date);
+    var res = '';
+
+    res = String(result.getFullYear()) + '-' + String(result.getMonth() + 1).padStart(2, '0') + '-' + String(result.getDate()).padStart(2, '0');
+    if (isWithTimes)
+    {
+      res += ' ' + String(result.getHours()).padStart(2, '0') + ':' + String(result.getMinutes()).padStart(2, '0');
+    }
+
+    return res;
+  }
 
 };
 

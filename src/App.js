@@ -232,20 +232,20 @@ export default function App(/*  {dbData} */ )
                                             return ([]);
                                           }); 
 
-                                           /** Load data from DB when other device add/update records */
-    // FirebaseHandle.setFuncWhenUpdate(eventWhenUpdated);
 
     // Execute the Function var
     return () => firebaseData();
 
+   
+
   }, [isShowPasswordScreen]);
 
   
-  async function initDB()
-  {
-      await checkUrlComeWithObjectID();
-      return dbData;
-  }
+  // async function initDB()
+  // {
+  //     await checkUrlComeWithObjectID();
+  //     return dbData;
+  // }
 
   //** Get URL parameters like ?=dbIndex = 1 */
   async function checkUrlComeWithObjectID()
@@ -745,12 +745,12 @@ export default function App(/*  {dbData} */ )
       const arrayColumns = [
                             {caption: 'מזהה', fieldName: 'FirebaseID', type: 'number', width: '100px', color: '#303033'},
                             {caption: 'תוכן', fieldName: 'BuzzerMinutes', type: 'number', width: '400px', color: '#303033'},
-                            {caption: 'תוכן', fieldName: 'EarlyAlarmMinutes', type: 'number', width: '400px', color: '#303033'},
-                            {caption: 'תוכן', fieldName: 'MainDataName', type: 'string', width: '400px', color: '#303033'},
-                            {caption: 'תוכן', fieldName: 'MainDatabaseUrl', type: 'string', width: '400px', color: '#303033'},
-                            {caption: 'תוכן', fieldName: 'DefaultDatabaseID', type: 'string', width: '400px', color: '#303033'},
-                            {caption: 'תוכן', fieldName: 'UserEmail', type: 'string', width: '400px', color: '#303033'},
-                            {caption: 'תוכן', fieldName: 'UserPassword', type: 'string', width: '400px', color: '#303033'},
+                            {caption: 'זמן לנודניק', fieldName: 'EarlyAlarmMinutes', type: 'number', width: '400px', color: '#303033'},
+                            {caption: 'מסד-נתונים ראשי', fieldName: 'MainDataName', type: 'string', width: '400px', color: '#303033'},
+                            {caption: 'כתובת מסד-נתונים ראשי', fieldName: 'MainDatabaseUrl', type: 'string', width: '400px', color: '#303033'},
+                            {caption: 'מסד-נתונים כברירת-מחדל', fieldName: 'DefaultDatabaseID', type: 'string', width: '400px', color: '#303033'},
+                            {caption: 'כתובת מייל', fieldName: 'UserEmail', type: 'string', width: '400px', color: '#303033'},
+                            {caption: 'סיסמה', fieldName: 'UserPassword', type: 'string', width: '400px', color: '#303033'},
                            ];
 
       GridHandle.GridReset();

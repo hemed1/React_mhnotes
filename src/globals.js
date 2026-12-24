@@ -2,9 +2,8 @@
 //import { exp } from 'firebase/firestore/pipelines';
 import React from 'react';
 import { useState, useEffect, useRef } from 'react';
-import {DeleteAllRecords, InsertRecord, GetTableDataSync, GetQuerySync, DeleteRecord, UpdateRecord, getTablesNameInDB} from './components/firebase.js';
-import { DessertIcon, Plus, Trash2,/* , X, ChevronRight, Users, Subtitles, CheckLine, Check, CheckIcon, CheckLineIcon, EllipsisVertical */ 
-Underline} from "lucide-react";
+import {InsertRecord, GetTableDataSync, DeleteRecord} from './components/firebase.js';
+import { Plus, Trash2} from "lucide-react";
 import AWN from 'awesome-notifications';
 import 'awesome-notifications/dist/style.css'; 
 //import fs from 'node:fs/promises';

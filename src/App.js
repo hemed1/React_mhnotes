@@ -291,10 +291,10 @@ export default function App(/*  {dbData} */ )
             {
               await FirebaseHandle.DeleteRecord(tableName, record["FirebaseID"]);  
             }
-            else
-            {
-              await FirebaseHandle.DeleteRecord(tableName, record.name);
-            }
+            // else
+            // {
+            //   await FirebaseHandle.DeleteRecord(tableName, record.name);
+            // }
           }
         }
         

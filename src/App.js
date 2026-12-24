@@ -564,6 +564,12 @@ export default function App(/*  {dbData} */ )
     return newData;
   }
 
+  function handleGoHome()
+  {
+    setIsShowGrid(false);
+    setIsShowDatabasesManage(false);
+  }
+
   function showDataGridNotes()
   {
   
@@ -812,7 +818,7 @@ export default function App(/*  {dbData} */ )
             <ul className="nav-menu">
                 
                 <li key='1' className='nav-item'>
-                    <a key='1' className={(selectedCode === 1) ? "active" : ""} href="#home" onClick={(e) => setIsShowGrid(false)}>Home</a>
+                    <a key='1' className={(selectedCode === 1) ? "active" : ""} href="#home" onClick={(e) => handleGoHome()}>Home</a>
                 </li>
                 
                 
@@ -1503,7 +1509,7 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
 
   return (
     
-      <div style={{display: 'flex', flexDirection: 'column', gap: '7px', width: '100%', height: '100%', padding: '0px', margin: '0px'}}>
+      <div style={{display: 'flex', flexDirection: 'column', gap: '5px', width: '100%', height: '100%', padding: '0px', margin: '0px'}}>
 
         {/* Buttons, Filter panel  */}
         <div style={{display: 'flex', flexDirection: 'column', gap: '15px', width: '33.7vw', height: '13.0vh', marginRight: '30px', paddingLeft: '5px', paddingRight: '5px', direction: 'rtl', textAlign: 'right', border: '2px solid #212020', backgroundColor: filterPanelBackcolor}}>
@@ -1531,7 +1537,6 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
               <input id="txt_dateDueUntil" type="date" value={dateDueUntil} style={{width: '150px', height: '39px', backgroundColor: filterButtonBackcolor}} onChange={(e) => handleChangeDateUntilFilter(e.target.value)}></input>
             </div>
           </div>
-
           <div style={{display: 'flex', flexDirection: 'row', gap: '2px', justifyContent: 'space-between', /* width: '33.7vw', */ paddingLeft: '5px', paddingRight: '5px', direction: 'rtl', textAlign: 'right'}}>
             <Select 
                   name="statuses"
@@ -1557,7 +1562,7 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
         </div>
 
         {/* List of item, Sort panel */}
-        <div style={{display: 'flex', flexDirection: 'column', gap: '8px', width: '34.0vw'}}>
+        <div style={{display: 'flex', flexDirection: 'column', gap: '5px', width: '34.0vw'}}>
           
           {/* List of items */}
           <div className="accordion" style={{/* backgroundColor: filterPanelBackcolor */}}>
@@ -1587,10 +1592,8 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
             }
             </ul>
           </div>
-
-
          
-         {/* Footer */}
+          {/* Footer */}
           <div style={{display: 'flex', flexDirection: 'row', gap: '10px', justifyContent: 'right', paddingRight: '30px', fontSize: '22px'}}>
             <label style={{color: 'white', direction: 'rtl', textAlign: 'right'}}>
                 <span>מס׳ פריטים:</span>  

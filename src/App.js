@@ -274,19 +274,35 @@ export default function App(/*  {dbData} */ )
 
       if (new Date(recordObject.DateDue).getTime() < new Date().getTime())
       {
-          return;
+        return;
       }
 
       try 
       {
         // Convert selected date/time to a UNIX timestamp (milliseconds)
+        var tableName = "TBL_Reminders";
+        //** When update scheduledTime, Delete All the old records for objectID */
+        if (saveMode===2)
+        {
+          const data = await FirebaseHandle.GetQuerySync(tableName, "objectID", "=", recordObject.NoteID);
+          for (const record of data) 
+          {
+            if (record["FirebaseID"] !== undefined)
+            {
+              await FirebaseHandle.DeleteRecord(tableName, record["FirebaseID"]);  
+            }
+            else
+            {
+              await FirebaseHandle.DeleteRecord(tableName, record.name);
+            }
+          }
+        }
+        
+        //** Add Record to Reminder table */
+        const now = new Date();
         var date = new Date(recordObject.DateDue);
-        // Less 1 hour before anothder reminder
-        //date.setHours(date.getHours() - 1);
-        var targetTimestamp = date.getTime();
         var textReminder = recordObject.DateDue + " - " + recordObject.Title;
-        //var textReminder = "תזכורת בעוד שעה - " + recordObject.DateDue + " - " + recordObject.Title;
-      
+        var targetTimestamp = Globals.dateSetFormatLatin(date);
         var json =  {
                       token: token, 
                       text: textReminder, 
@@ -295,35 +311,29 @@ export default function App(/*  {dbData} */ )
                       firebaseID: recordObject.FirebaseID,
                       url: "?NoteID=" + String(recordObject.NoteID)
                     };
-        var tableName = "TBL_Reminders";
-
-        //** When update scheduledTime, Delete All the old records for objectID */
-        if (saveMode===2)
-        {
-          const data = await FirebaseHandle.GetQuerySync(tableName, "objectID", "=", recordObject.NoteID);
-          for (const record of data) 
-          {
-            await FirebaseHandle.DeleteRecord(tableName, record["firebaseID"]);
-          }
-        }
         
         //** Add Record to Reminder table - 1 hour before */
         var newRecoredID = await FirebaseHandle.InsertRecord(tableName, json);
-
-        // //** Add Record to Reminder table */
-        // targetTimestamp = new Date(recordObject.DateDue).getTime();
-        // textReminder = recordObject.DateDue + " - " + recordObject.Title;
-        // json =  {
-        //           token: token, 
-        //           text: textReminder, 
-        //           scheduledTime: targetTimestamp,
-        //           objectID: recordObject.NoteID,
-        //           firebaseID: recordObject.FirebaseID,
-        //           url: "?NoteID=" + String(recordObject.NoteID)
-        //         };
-        // newRecoredID = await FirebaseHandle.InsertRecord(tableName, json);
-        result = newRecoredID && newRecoredID!=="";
         
+        // Less 1 hour before anothder reminder
+        date.setHours(date.getHours() - 1);
+        if (date > now)
+        {
+          targetTimestamp = Globals.dateSetFormatLatin(date);
+          textReminder = "תזכורת בעוד שעה - " + recordObject.DateDue + " - " + recordObject.Title;
+          json = {
+                  token: token, 
+                  text: textReminder, 
+                  scheduledTime: targetTimestamp,
+                  objectID: recordObject.NoteID,
+                  firebaseID: recordObject.FirebaseID,
+                  url: "?NoteID=" + String(recordObject.NoteID)
+                 };
+
+          newRecoredID = await FirebaseHandle.InsertRecord(tableName, json);
+        }
+
+        result = newRecoredID && newRecoredID!=="";
       } 
       catch (error) 
       {
@@ -1242,11 +1252,11 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
                                   case statusesEn.Done_partially:
                                   case statusesEn.Archived:
                                   case statusesEn.Done:
-                                    data = allData.filter((item) => item.StatusID === filterItem.value);
+                                    data = allData.filter((item) => Number(item.StatusID) === filterItem.value);
                                     break;
 
                                   case 98:
-                                    data = allData.filter((item) => item.StatusID !== statusesEn.Archived);
+                                    data = allData.filter((item) => Number(item.StatusID) !== statusesEn.Archived);
                                     break;
 
                                   // All
@@ -1918,9 +1928,6 @@ function NoteScreen({ selectedItem, onSelectedItem, onSaveData, onSaveLookup })
 
     async function handleDelete(e)
     {
-      //e.preventDefault();
-      /* if (Globals.ShoeMessageBox(false) === 'yes')
-      { */
       setSaveMode(saveModeEn.DELETE);
 
       await saveObject(e, saveModeEn.DELETE);
@@ -1944,7 +1951,7 @@ function NoteScreen({ selectedItem, onSelectedItem, onSaveData, onSaveLookup })
       var values = selectedObject;
 
       
-      // Remove field 'SubTasks' before Save action
+      // Remove Temperary field 'SubTasks' before Save action
       keepSubs = selectedObject["SubTasks"];
       if (values['SubTasks'] !== undefined)
       {
@@ -2245,8 +2252,8 @@ function NoteScreen({ selectedItem, onSelectedItem, onSaveData, onSaveLookup })
   
       selectedObject['Title'] = String(title).trim();
       selectedObject['Description'] = String(desc).trim();
-      selectedObject['ListTypeID'] = typeListID;
-      selectedObject['StatusID'] = statusID;
+      selectedObject['ListTypeID'] = Number(typeListID);
+      selectedObject['StatusID'] = Number(statusID);
       selectedObject['DateDue'] = String(dateDue).replace('T', ' ');
       selectedObject['FirebaseID'] = firebaseID;
       selectedObject['SubjectLabels'] = subjects;

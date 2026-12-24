@@ -16,7 +16,7 @@ const listTypesEn = { Reminder: 1, Note: 2, Task: 3, Event: 5, Work: 4, Recipe: 
 
 export function dateSetFormatHebrew(date, isWithTimes = true)
 {
-    var result = new Date(date)
+    var result = new Date(date);
     var res = '';
     
     if (isWithTimes)
@@ -30,7 +30,7 @@ export function dateSetFormatHebrew(date, isWithTimes = true)
 
 export function dateSetFormatLatin(date, isWithTimes = true)
 {
-   var result = new Date(date)
+   var result = new Date(date);
    var res = '';
 
    res = String(result.getFullYear()) + '-' + String(result.getMonth() + 1).padStart(2, '0') + '-' + String(result.getDate()).padStart(2, '0');

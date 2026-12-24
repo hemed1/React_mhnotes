@@ -73,14 +73,15 @@ export function DatabaseManagement()
   {
     const button = document.getElementById("btnConnect");
 
-    if (!currentDatabase || !FirebaseHandle.database || (FirebaseHandle.database && currentDatabase.DBName !== FirebaseHandle.database.app.options.projectId))
+    if (button.innerText === "התחבר")
+    //if (!currentDatabase || !FirebaseHandle.database || (FirebaseHandle.database && currentDatabase.DBName !== FirebaseHandle.database.app.options.projectId))
     {
       const db = await FirebaseHandle.changeDatabase(configIndex);
       if (!db)
       {
         return;
       }
-      button.innerHTML = "מחובר - נתק";
+      button.innerText = "מחובר - נתק";
     }
     else
     {
@@ -340,7 +341,7 @@ export function DatabaseManagement()
   //** Get Json object from Input fields */
   function recoredToJson()
   {
-    return ({ID: dbID, Title: title, DBName: dbName, BaseUrl: baseUrl, BaseUrlForStorage: baseUrlForStorage, NumeratorNotesID: numeratorNotesID, FirebaseID: firebaseID});
+    return ({FirebaseID: firebaseID, ID: dbID, Title: title, DBName: dbName, BaseUrl: baseUrl, BaseUrlForStorage: baseUrlForStorage, NumeratorNotesID: numeratorNotesID, TypeID: 2});
   }
 
 
@@ -351,7 +352,7 @@ export function DatabaseManagement()
       
       <form style={{display: 'flex', flexDirection: 'column', gap: '7px', width: '100%', height: '100%', paddingTop: '20px', justifyContent: 'space-between', backgroundColor: 'transparent'}}>
         
-        <h2 style={{color: '#000', textAlign: 'center'}}>ניהול מסדי-נתונים</h2>
+        <h2 style={{color: '#FFF', textAlign: 'center'}}>ניהול מסדי-נתונים</h2>
 
         {/* Databases list, db details input */}
         <div style={{display: 'flex', flexDirection: 'row', justifyContent: 'right', gap: '100px', width: '100%', maxHeight: '570px', paddingTop: '70px', paddingRight: '25px', direction: 'rtl'}}>

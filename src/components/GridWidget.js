@@ -247,6 +247,7 @@ export function GridWidget( {data, title, tableName, arrayColumns,
 
   function handleEndEdit()
   {
+      document.getElementById("btnEdit").innerText = !isEditMode ? 'סיים שינוי' : 'שינוי';
       //control.value = isEditMode ? 'מצב עריכה' : 'עריכה'
       setIsEditMode(!isEditMode);
   }
@@ -387,25 +388,17 @@ export function GridWidget( {data, title, tableName, arrayColumns,
       <h3 style={{textAlign: 'center', color: 'white'}}>{title}</h3>
 
       <div style={{display: 'flex', flexDirection: 'row', justifyContent: 'flex-start', gap: '15px', paddingLeft: '10px', paddingRight: '5px', paddingTop: '10px'}}>
-         <button type="button" onClick={handleSaveChanges} style={{width: '70px', display: 'flex', padding: '5px 10px', backgroundColor: 'red' ,  color: 'white', border: 'none', borderRadius: '4px'}} title="שמירת שינויים" >
+         <button type="button" onClick={handleSaveChanges} disabled={(!isEditMode && itemsToSave.length>0) ? false : true} style={{width: '70px', display: 'flex', padding: '5px 10px', backgroundColor: 'blue' ,  color: 'white', border: 'none', borderRadius: '4px'}} title="שמירת שינויים" >
             שמירה
-            {/* <SaveIcon size={25} /> */}
          </button>
-         <button type="button" onClick={handleEndEdit} style={{width: '70px', display: 'flex', padding: '5px 10px', backgroundColor: 'green', color: 'white', border: 'none', borderRadius: '4px'}} title="עריכה" >
-               עריכה
-               {/* {isEditMode  && <Edit3 size={25} />}
-               {!isEditMode && <Edit size={25} />} */}
+         <button type="button" id="btnEdit" onClick={handleEndEdit} style={{display: 'flex', padding: '5px 10px', backgroundColor: 'green', color: 'white', border: 'none', borderRadius: '4px'}} title="עריכה" >
+               שינוי
          </button>
          {isCanDelete && 
-            <button type="button" onClick={(e) => handleDeleteRecord()} style={{width: '70px', display: 'flex', padding: '5px 10px', backgroundColor: 'blue', color: 'white', border: 'none', borderRadius: '4px'}} title="מחיקה" >
+            <button type="button" onClick={(e) => handleDeleteRecord()} style={{width: '70px', display: 'flex', padding: '5px 10px', backgroundColor: 'red', color: 'white', border: 'none', borderRadius: '4px'}} title="מחיקה" >
                מחיקה
-               {/* {isEditMode  && <Trash2 size={25} />}
-               {!isEditMode && <Trash2 size={25} />} */}
             </button>
          }
-         {/* <button type="button" onClick={(e) => handleFilter(1)} style={{width: '70px', display: 'flex', padding: '5px 10px', backgroundColor: '#ffa94d',  color: 'white', border: 'none', borderRadius: '4px'}} title="להיום" >
-            <Calendar1Icon size={25} />
-         </button> */}
 
       </div>
      

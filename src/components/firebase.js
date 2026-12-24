@@ -548,17 +548,17 @@ export async function InsertRecord( tableName, values )
     values.CreateUserID =  G_UserID;
   }
 
-  //const [key, setKey] = useState(null);
+ 
   const tableRef = ref(database, tableName);
   
   await push(tableRef, values)
     .then( (snapshot) => 
           {
             result = snapshot.key;
-            values["FirebaseID"] = snapshot.key;
+            values["FirebaseID"] = result;
             if (values["id"] !== undefined)
             {
-                values["id"] = snapshot.key;
+                values["id"] = result;
             }
           }
     )
@@ -570,26 +570,35 @@ export async function InsertRecord( tableName, values )
     );
 
 
-    // Update field 'FirebaseID'
+    //** Update field 'FirebaseID' after Inser or Update action */
     if (values["FirebaseID"] !== undefined && result !== '')
     {
-      const funcWhenUpdate = getFuncWhenUpdate();
-      setFuncWhenUpdate(null);
-      setIsUpdatingInInsertMode(true);
-
-      var json =  {FirebaseID: result};     // values;
-      if (values["id"] !== null)
-      {
-        json["id"] = result;
-      }
-      await UpdateField(tableName, result, json)
-      setIsUpdatingInInsertMode(false);
-      setFuncWhenUpdate(funcWhenUpdate);
+      await updateFirebaseIDAfterUpdate(tableName, values, result);
     }
 
+    
 
     return result;
 }
+
+//** Update field 'FirebaseID' after Inser or Update action */
+async function updateFirebaseIDAfterUpdate(tableName, values, firebaseID)
+{
+  const funcWhenUpdate = getFuncWhenUpdate();
+  setFuncWhenUpdate(null);
+  setIsUpdatingInInsertMode(true);
+
+  var json =  {FirebaseID: firebaseID};
+  if (values["id"] !== undefined)
+  {
+    json["id"] = firebaseID;
+  }
+  await UpdateField(tableName, firebaseID, json);
+  setIsUpdatingInInsertMode(false);
+  setFuncWhenUpdate(funcWhenUpdate);
+
+}
+
 
 export function getIsUpdatingInInsertMode()
 {
@@ -620,11 +629,18 @@ export async function UpdateRecord( tableName, recordKey, values )
       values.CreateUserID =  G_UserID;
     }
 
+    var key = '';
     const tableRef = ref(database, `${tableName}/${recordKey}`);
 
     await set(tableRef, values)
         .then(() => 
               {
+                key = tableRef.key;
+                values["FirebaseID"] = key;
+                if (values["id"] !== undefined)
+                {
+                    values["id"] = key;
+                }
                 //console.debug("Record updated successfull !");
                 result = true;
                 return true;
@@ -637,6 +653,12 @@ export async function UpdateRecord( tableName, recordKey, values )
               }
         );
       
+
+    //** Update field 'FirebaseID' after Inser or Update action */
+    if (values["FirebaseID"] !== undefined && key !== '')
+    {
+      await updateFirebaseIDAfterUpdate(tableName, values, key);
+    }
 
   
     return result;
@@ -814,7 +836,7 @@ export async function changeDatabase(dbIndex)
     await dispose();
 
     firebaseConfig = DataBasesConfigList[dbIndex];
-    vapikey = firebaseConfig.vapiKey || defaultVapiKey;
+    vapikey = firebaseConfig.vapiKey;   // || defaultVapiKey;
     // var { email, ...objectWithoutEmail } = firebaseConfig;
     // firebaseConfig = objectWithoutEmail;
 
@@ -1065,9 +1087,9 @@ export async function getTablesNameInDB()
  */
 export function AuthenticationScreen({onConfirm, onExit})
 {
-    const [email, setEmail] = useState('hemedmeir@gmail.com');
-    const [password, setPassword] = useState('tom');
-    const [firstEmail, setfirstEmail] = useState('hemedmeir@gmail.com');
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+    const [firstEmail, setfirstEmail] = useState('');
     const [isShowWaitMessage, setIsShowWaitMessage] = useState(false);
 
 
@@ -1087,6 +1109,18 @@ export function AuthenticationScreen({onConfirm, onExit})
       {
         return;
       }
+      if (email==="" || password==="")
+      {
+        alert('חובה להקליד מייל וסיסמה');
+        return;
+      }
+
+      // if (email==="hemedmeir@gmail.com")
+      // {
+      //   setEmail("");
+      //   setPassword("");
+      //   return;
+      // }
 
       setIsShowWaitMessage(true);
 

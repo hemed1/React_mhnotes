@@ -98,8 +98,12 @@ export function FillCombox({data, defaultValue, style, onChangeFunc})
   
   function handleChange(e)
   {
-    const tableName = data.filter((item) => item.value === Number(e.target.value))[0].label
-    onChangeFunc(e.target.value, tableName);
+    if (onChangeFunc)
+    {
+      const tableName = data.filter((item) => item.value === Number(e.target.value))[0].label
+      onChangeFunc(Number(e.target.value), tableName);
+      //setCurrentValue(tableName);
+    }
   }
 
 

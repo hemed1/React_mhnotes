@@ -1054,7 +1054,7 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
   const [dateDueFrom, setDateDueFrom] = useState(null);
   const [dateDueUntil, setDateDueUntil] = useState(null);
 
-  const filterPanelBackcolor = "#514f4fc9";
+  const filterPanelBackcolor = "var(--color-panel_5)";
   const filterPanelForeColor = "#fefeff";
   const filterButtonBackcolor = "#fefeff";
   const filterListTypeData = 
@@ -1537,7 +1537,7 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
               <input id="txt_dateDueUntil" type="date" value={dateDueUntil} style={{width: '150px', height: '39px', backgroundColor: filterButtonBackcolor}} onChange={(e) => handleChangeDateUntilFilter(e.target.value)}></input>
             </div>
           </div>
-          <div style={{display: 'flex', flexDirection: 'row', gap: '2px', justifyContent: 'space-between', /* width: '33.7vw', */ paddingLeft: '5px', paddingRight: '5px', direction: 'rtl', textAlign: 'right'}}>
+          <div style={{display: 'flex', flexDirection: 'row', gap: '2px', justifyContent: 'right', /* width: '33.7vw', */ paddingLeft: '5px', paddingRight: '5px', direction: 'rtl', textAlign: 'right'}}>
             <Select 
                   name="statuses"
                   value={currentFilterStatusValue}

@@ -30,7 +30,6 @@ export function DatabaseManagement()
   const [currentTableName, setCurrentTableName] = useState("");
   const [saveMode, setSaveMode] = useState(1);
 
-
   
 
 
@@ -355,18 +354,18 @@ export function DatabaseManagement()
         <h2 style={{color: '#FFF', textAlign: 'center'}}>ניהול מסדי-נתונים</h2>
 
         {/* Databases list, db details input */}
-        <div style={{display: 'flex', flexDirection: 'row', justifyContent: 'right', gap: '100px', width: '100%', maxHeight: '570px', paddingTop: '70px', paddingRight: '25px', direction: 'rtl'}}>
+        <div style={{display: 'flex', flexDirection: 'row', justifyContent: 'right', gap: '100px', width: '100%', maxHeight: '550px', paddingTop: '20px', paddingRight: '20px', direction: 'rtl'}}>
             
             {/* Databases list */}
-            <div className="accordion" style={{width: '500px', height: 'auto', backgroundColor: '#f1f1f1', color: '#000'}}>
+            <div className="accordion" style={{width: '500px', height: 'auto', marginRight: '10px', backgroundColor: '#cfcdcd', color: '#000'}}>
               <ul className='list_menu' key="friend-list" style={{gap: '3px'}}>
                       {mainSettingDatabases.map((item, index) => 
                         {
                           return (
-                            <li  key={item.ID}  value={item.ID} className="list_menu_item" onClick={(e) => handleChangeDB(item.DBName, index)}>
+                            <li  key={item.ID}  value={item.ID} className="list_menu_item" style={{backgroundColor: (menuIndexChoose === index) ? '#b2b5f2' : '#fff'}} onClick={(e) => handleChangeDB(item.DBName, index)}>
                               <div style={{display: 'flex', flexDirection: 'column', justifyContent: 'right', gap: '7px', width: '100%', height: '100%'}}>
-                                  <p  className="title" style={{color: (menuIndexChoose === index) ? 'yellow' : null, fontWeight: (menuIndexChoose === index) ? '700' : null}}>{item.Title}</p>
-                                  <p style={{color: "white", fontWeight: '500'}}>{item.DBName}</p>
+                                  <p  className="title" style={{color: (menuIndexChoose === index) ? 'rgba(101, 34, 139, 0.6)' : "#000", fontWeight: (menuIndexChoose === index) ? '600' : null}}>{item.Title}</p>
+                                  <p style={{color: "#434242", fontWeight: '500'}}>{item.DBName}</p>
                               </div>
                             </li>
                           )
@@ -416,25 +415,28 @@ export function DatabaseManagement()
           
 
         {/* Tables combo, selected DB, Json text */}
-        <div style={{display: 'flex', flexDirection: 'column', gap: '10px', width: '100%', justifyContent: 'left', paddingRight: '20px', paddingTop: '10px'}}>
+        <div style={{display: 'flex', flexDirection: 'column', gap: '10px', width: '100%', justifyContent: 'left', paddingRight: '20px', paddingTop: '10px'/* , backgroundColor: 'yellow' */}}>
             {/* Tables combo, selected DB */}
             <div style={{display: 'flex', flexDirection: 'row', gap: '10px'}}>
               <h4 style={{alignSelf: 'center', color: 'yellow', fontWeight: '500'}}><span style={{fontWeight: '500', color: '#fff'}}>שם מסד-נתונים: </span>{currentDatabase?.Title || ''}</h4>
-              {<Globals.FillCombox  data={tablesNames} defaultValue={currentTableCode} style={{width: '300px', direction: 'ltr', textAlign: 'left', paddingTop: '30px', fontSize: '19px', color: 'black'}} onChangeFunc={setTable}/>}
+              
+              {<Globals.FillCombox  data={tablesNames} defaultValue={currentTableCode} 
+                          style={{width: '300px', direction: 'ltr', textAlign: 'left', paddingTop: '30px', fontSize: '19px', color: 'black'}} onChangeFunc={setTable}/>}
+                    
               <h4 style={{alignSelf: 'center', color: 'yellow', fontWeight: '500'}}><span style={{fontWeight: '500', color: '#fff'}}>שם טבלה: </span>{currentTableName || ''}</h4>
             </div>
 
             {/* Json text input */}
             <textarea id='txtJson'  
                       value={json}  
-                      style={{fontSize: '21px', fontWeight: '400', width: '1000px', height: '250px', direction: 'ltr', textAlign: 'left', lineHeight: "1.28"}} 
+                      style={{fontSize: '21px', fontWeight: '400', width: '1020px', height: '230px', direction: 'ltr', textAlign: 'left', lineHeight: "1.28"}} 
                       onChange={(e) => setJson(e.target.value)}>
             </textarea>
         </div>
 
 
         {/* Buttons */}
-        <div style={{display: 'flex', flexDirection: 'row', gap: '20px', width: '100%', paddingRight: '20px', paddingTop: '10px', paddingBottom: '20px'}}>
+        <div style={{display: 'flex', flexDirection: 'row', gap: '20px', width: '100%', paddingRight: '20px', paddingTop: '10px', paddingBottom: '40px'}}>
             <button type='button' id="btnConnect" style={{}} onClick={(e) => handleConnectDB()}>התחבר</button>
             <button type='button' style={{}} onClick={(e) => handleAddUser()}>הוסף משתמש</button>
             <button type='button' style={{}} onClick={(e) => handleAddUserToDatabase()}>הוסף משתמש למסד-נתונים</button>

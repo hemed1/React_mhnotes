@@ -59,7 +59,7 @@ console.log("Scheduler backend worker initialized successfully!");
 cron.schedule("*/1 * * * *", async () => 
 {
   console.log("Checking for due reminders...");
-  const now = dateSetFormatLatin(new Date(), true);     //Date.now()
+  const now = dateSetFormatLatin(new Date(), false);     //Date.now()
   console.log("Now: " + now);
 
 
@@ -87,14 +87,14 @@ cron.schedule("*/1 * * * *", async () =>
     {
       const reminder = data[id];
 
-      console.log("scheduledTime: " + String(reminder.scheduledTime));
+      console.log("scheduledTime: ", String(reminder.scheduledTime));
       if (typeof reminder.scheduledTime === 'number') 
       {
         console.log("Convert Old date from number to string");
         reminder.scheduledTime = dateSetFormatLatin(reminder.scheduledTime);
         //return Number.isFinite(value);
       }
-      console.log(`Record ${id} -> scheduledTime:`, reminder.scheduledTime, "objectID: " + reminder.objectID.toString());
+      console.log(`Record ${id} -> scheduledTime:`, reminder.scheduledTime, "objectID: " + String(reminder.objectID));
 
       const message = 
       {
@@ -107,7 +107,7 @@ cron.schedule("*/1 * * * *", async () =>
         {
           title: "⏰ Reminder Notification!",
           body: reminder.text,
-          objectID: reminder.objectID.toString(),
+          objectID: String(reminder.objectID),
           firebaseID: reminder.firebaseID,
           url: "?"
         },

@@ -137,13 +137,9 @@ module.exports = async function handler(req, res)
       {
         console.log("Open in loop - Dbs "+ ((i+1).toString() + "   Name: " + configs[i].name) + "   ProjectID: " + configs[i].serviceAccount.project_id);
         
-        const app = getApp(configs[i].name); // Must pass the exact name string used in initializeApp
-        const db = getDatabase(app);    // Works cleanly without needing a [DEFAULT] app
+        const app = getApp(configs[i].name);    // Must pass the exact name string used in initializeApp
+        const db = getDatabase(app);            // Works cleanly without needing a [DEFAULT] app
         
-        //const app = apps[i];
-        //const app = initializeApp(firebaseConfigs[i]); 
-        //const app = getApps().length === 0 ? initializeApp(firebaseConfigs[i]) : getApp(firebaseConfigs[i].authDomain);
-
         const remindersRef = db.ref("TBL_Reminders");
 
         const snapshot = await remindersRef.orderByChild("scheduledTime").endAt(now).once("value");
@@ -162,7 +158,7 @@ module.exports = async function handler(req, res)
         //     const data = snapshot.val(); 
         //     dataItems.push(data);
         // }
-
+        //
         // var dataItems = [];
         // snapshot.forEach( (childSnapshot) => 
         //                               {
@@ -197,7 +193,7 @@ module.exports = async function handler(req, res)
             // Skip if token is missing
             if (!reminder.token) 
             {
-              console.error(`Error: No Token for: ${url}:`);
+              console.error(`Error: No Token for: ${firebaseConfigs[i].projectId}:`);
               continue;
             }
               
@@ -231,13 +227,13 @@ module.exports = async function handler(req, res)
             catch (dbError) 
             {
               console.error(`Error sendiing message to: ${configs[i].serviceAccount.project_id}:\n`, dbError);
-              results.push({ url, error: dbError.message });
+              results.push({ db: configs[i].serviceAccount.project_id, error: dbError.message });
             }
         }
 
         console.log("Finish to send messages, for db: " + firebaseConfigs[i].projectId);
         
-        results.push({ url, sent: sentCount });
+        results.push({ db: configs[i].serviceAccount.project_id, sent: sentCount });
       } 
       
       catch (dbError) 

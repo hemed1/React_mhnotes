@@ -126,7 +126,7 @@ module.exports = async function handler(req, res)
 
 
     var results = [];
-    const now = dateSetFormatLatin(Date.now(), false);
+    const now = dateSetFormatLatin(Date.now(), true);
     
     // 5. Loop on All Apps, Url's
     for (let i = 0; i < databaseUrlsClean.length; i++) 

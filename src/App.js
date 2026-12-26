@@ -1937,7 +1937,7 @@ function NoteScreen({ selectedItem, onSelectedItem, onSaveData, onSaveLookup })
     }
 
     async function saveObject(event, modeSave )
-    {
+    { 
       event.preventDefault();
 
       var save = saveMode || saveModeEn.UPDATE;

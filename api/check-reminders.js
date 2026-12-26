@@ -146,7 +146,7 @@ module.exports = async function handler(req, res)
 
         if (!snapshot || !snapshot.exists()) 
         {
-          results.push({ url, sent: 0 });
+          results.push({ db: configs[i].serviceAccount.project_id, sent: 0 });
           continue;
         }
 
@@ -238,8 +238,8 @@ module.exports = async function handler(req, res)
       
       catch (dbError) 
       {
-        console.error(`Cron error for ${url}:`, dbError);
-        results.push({ url, error: dbError.message });
+        console.error(`Cron error for ${configs[i].serviceAccount.project_id}:`, dbError);
+        results.push({ "db": configs[i].serviceAccount.project_id, error: dbError.message });
       }
     }
 

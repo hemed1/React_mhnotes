@@ -219,7 +219,8 @@ module.exports = async function handler(req, res)
             {
               console.log("Sending message... " + reminder.text, ", objectID: " + objectID, ", firebaseID: " + firebaseID);
 
-              await getMessaging(app).send(message);
+              const response = await getMessaging(app).send(message);
+              console.log(`Notification sent successfully for ID ${id}:\n`, response);
 
               await remindersRef.child(id).remove();
               sentCount++;

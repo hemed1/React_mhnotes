@@ -59,7 +59,7 @@ console.log("Scheduler backend worker initialized successfully!");
 cron.schedule("*/1 * * * *", async () => 
 {
   console.log("Checking for due reminders...");
-  const now = dateSetFormatLatin(new Date(), false);     //Date.now()
+  const now = dateSetFormatLatin(new Date(), true);     //Date.now()
   console.log("Now: " + now);
 
 
@@ -118,7 +118,7 @@ cron.schedule("*/1 * * * *", async () =>
       {
         // 6. Use getMessaging().send() instead of legacy admin module
         const response = await getMessaging().send(message);
-        console.log(`Notification sent successfully for ID ${id}:`, response);
+        console.log(`Notification sent successfully for ID ${id}:\n`, response);
 
         await remindersRef.child(id).remove();
         //console.log(`Removed reminder ID ${id} from database.`);

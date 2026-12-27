@@ -6,16 +6,16 @@
 [
 
    {
-      "apiKey": "AIzaSyB-eepby56Pe4LpVdQlg27XpF8aeSDma0c",
-      "authDomain": "meirhemed-mhnotes.firebaseapp.com",
-      "databaseURL": "https://meirhemed-mhnotes-default-rtdb.firebaseio.com",
-      "projectId": "meirhemed-mhnotes",
-      "storageBucket": "meirhemed-mhnotes.firebasestorage.app",
-      "messagingSenderId": "257753299659",
-      "appId": "1:257753299659:web:9d94f62b2ea3cedee0f94e",
-      "measurementId": "G-829HMJG495",
-      "email": "hemedmeir@gmail.com",
-      "vapiKey": "BHIjxFLQ1bguCAK6HF5ckTDs9kw3TcmTbZAUK5mnLfs9l0T3aZs25Jv-f1j7b_uIUasrPqpZV0r_rSe47i6qcaw"
+"apiKey": "AIzaSyB-eepby56Pe4LpVdQlg27XpF8aeSDma0c",
+"authDomain": "meirhemed-mhnotes.firebaseapp.com",
+"databaseURL": "https://meirhemed-mhnotes-default-rtdb.firebaseio.com",
+"projectId": "meirhemed-mhnotes",
+"storageBucket": "meirhemed-mhnotes.firebasestorage.app",
+"messagingSenderId": "257753299659",
+"appId": "1:257753299659:web:9d94f62b2ea3cedee0f94e",
+"measurementId": "G-829HMJG495",
+"email": "hemedmeir@gmail.com",
+"vapiKey": "BOz6JkkMY58UrSCNWRo6-PEyY5T0AHIDxaDt1kJ2W_Vq33xWbF-hg2gcfFv_UTlxAN1fAx0rgwBLCI8R8nz--38"
    },
 
    {

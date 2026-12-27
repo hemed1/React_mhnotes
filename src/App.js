@@ -329,7 +329,6 @@ export default function App(/*  {dbData} */ )
                   firebaseID: recordObject.FirebaseID,
                   url: "?NoteID=" + String(recordObject.NoteID)
                  };
-
           newRecoredID = await FirebaseHandle.InsertRecord(tableName, json);
         }
 
@@ -1053,7 +1052,7 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
   const [currentFilterStatusValue, setCurrentFilterStatusValue] = useState([{label: 'הכל, בלי ארכיון', value: 98}]);
   const [dateDueFrom, setDateDueFrom] = useState(null);
   const [dateDueUntil, setDateDueUntil] = useState(null);
-
+  
   const filterPanelBackcolor = "var(--color-panel_5)";
   const filterPanelForeColor = "#fefeff";
   const filterButtonBackcolor = "#fefeff";
@@ -1071,7 +1070,7 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
   ]
   const filterStatusesData = 
   [
-    {label: 'הכל', value: 99},
+    //{label: 'הכל', value: 99},
     {label: 'הכל, בלי ארכיון', value: 98},
     {label: 'לא בוצעו', value: statusesEn.Not_done},
     {label: 'הושלמו', value: statusesEn.Done},
@@ -1347,6 +1346,9 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
 
   function handleChangeSort(text)
   {
+    const panel = document.getElementById('divSort');
+    panel.style.display = 'none';
+
     if (text === 'date_update')
     {
       setIsWithArchive(!isWithArchive);
@@ -1504,65 +1506,83 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
     }
   }
 
+  function handleShowSortPanel()
+  {
+    const panel = document.getElementById('divSort');
+    panel.style.display = (panel.style.display==='none') ? 'flex' : 'none';
+  }
+
 
 
 
   return (
     
-      <div style={{display: 'flex', flexDirection: 'column', gap: '5px', width: '100%', height: '100%', padding: '0px', margin: '0px'}}>
+      <div style={{display: 'flex', flexDirection: 'column', gap: '8px', width: '100%', height: '100%', padding: '0px', margin: '0px'}}>
 
-        {/* Buttons, Filter panel  */}
-        <div style={{display: 'flex', flexDirection: 'column', gap: '15px', width: '33.7vw', height: '13.0vh', marginRight: '30px', paddingLeft: '5px', paddingRight: '5px', direction: 'rtl', textAlign: 'right', border: '2px solid #212020', backgroundColor: filterPanelBackcolor}}>
-          <p style={{color: 'yellow', fontSize: '22px', fontWeight: '550', textAlign: 'center'}}>סינון נתונים</p>
-          <div style={{display: 'flex', flexDirection: 'row', gap: '2px', justifyContent: 'right', /* width: '33.7vw', */ paddingLeft: '5px', paddingRight: '5px', direction: 'rtl', textAlign: 'right'/* , backgroundColor: 'yellow' */}}>
-            <Select 
-                  name="cmbListType"
-                  value={currentFilterListTypeValue}
-                  options={filterListTypeData} 
-                  defaultValue={currentFilterListTypeValue}
-                  isMulti                                                                                                        
-                  closeMenuOnSelect={true}
-                  onChange={(items) => handleFilterLitTypeChange(items)}
-                  isClearable={true}
-                  isRtl={true}
-                  placeholder='סנן ע״פ סוג-פריט'
-                  styles={comboStyles}/>
-            
-            <div style={{display: 'flex', gap: '7px'}}>
-              <label style={{color: filterPanelForeColor, fontSize: '19px', alignSelf: 'center'}}>מתאריך:</label>
-              <input id="txt_dateDueFrom"  type="date" value={dateDueFrom} style={{width: '150px', height: '39px', backgroundColor: filterButtonBackcolor}} onChange={(e) => handleChangeDateFromFilter(e.target.value)}></input>
+        <div style={{display: 'flex', flexDirection: 'row', gap: '0.8vw', width: '100%'}}>
+          {/* Buttons, Filter panel  */}
+          <div style={{display: 'flex', flexDirection: 'column', gap: '15px', width: '33.7vw', height: '13.0vh', marginRight: '30px', paddingLeft: '5px', paddingRight: '5px', direction: 'rtl', textAlign: 'right', border: '2px solid #212020', backgroundColor: filterPanelBackcolor}}>
+            <p style={{color: 'yellow', fontSize: '22px', fontWeight: '550', textAlign: 'center'}}>סינון נתונים</p>
+            <div style={{display: 'flex', flexDirection: 'row', gap: '2px', justifyContent: 'right', /* width: '33.7vw', */ paddingLeft: '5px', paddingRight: '5px', direction: 'rtl', textAlign: 'right'/* , backgroundColor: 'yellow' */}}>
+              <Select 
+                    name="cmbListType"
+                    value={currentFilterListTypeValue}
+                    options={filterListTypeData} 
+                    defaultValue={currentFilterListTypeValue}
+                    isMulti                                                                                                        
+                    closeMenuOnSelect={true}
+                    onChange={(items) => handleFilterLitTypeChange(items)}
+                    isClearable={true}
+                    isRtl={true}
+                    placeholder='סנן ע״פ סוג-פריט'
+                    styles={comboStyles}/>
+              
+              <div style={{display: 'flex', gap: '7px'}}>
+                <label style={{color: filterPanelForeColor, fontSize: '19px', alignSelf: 'center'}}>מתאריך:</label>
+                <input id="txt_dateDueFrom"  type="date" value={dateDueFrom} style={{width: '150px', height: '39px', backgroundColor: filterButtonBackcolor}} onChange={(e) => handleChangeDateFromFilter(e.target.value)}></input>
+              </div>
+              <div style={{display: 'flex', gap: '7px'}}>
+                <label style={{color: filterPanelForeColor, fontSize: '19px', paddingRight: '20px', alignSelf: 'center'}}>עד:</label>
+                <input id="txt_dateDueUntil" type="date" value={dateDueUntil} style={{width: '150px', height: '39px', backgroundColor: filterButtonBackcolor}} onChange={(e) => handleChangeDateUntilFilter(e.target.value)}></input>
+              </div>
             </div>
-            <div style={{display: 'flex', gap: '7px'}}>
-              <label style={{color: filterPanelForeColor, fontSize: '19px', paddingRight: '20px', alignSelf: 'center'}}>עד:</label>
-              <input id="txt_dateDueUntil" type="date" value={dateDueUntil} style={{width: '150px', height: '39px', backgroundColor: filterButtonBackcolor}} onChange={(e) => handleChangeDateUntilFilter(e.target.value)}></input>
+            <div style={{display: 'flex', flexDirection: 'row', gap: '2px', justifyContent: 'right', /* width: '33.7vw', */ paddingLeft: '5px', paddingRight: '5px', direction: 'rtl', textAlign: 'right'}}>
+              <Select 
+                    name="statuses"
+                    value={currentFilterStatusValue}
+                    options={filterStatusesData} 
+                    defaultValue={currentFilterStatusValue}
+                    isMulti                                                                                                        
+                    closeMenuOnSelect={true}
+                    onChange={(items) => handleFilterStatusChange(items)}
+                    isClearable={true}
+                    isRtl={true}
+                    placeholder='סנן ע״פ סטטוס'
+                    styles={comboStyles}/>
+              {/* <label style={{color: filterPanelForeColor, fontSize: '19px', alignSelf: 'center'}}>חפש טקסט:</label> */}
+              {/* Search */}
+              <input type='text'  value={searchText} 
+                                  placeholder='הקלד טקסט לחיפוש'  
+                                  onChange={(e) => setSearchText(e.target.value)}  
+                                  style={{fontSize: '21px', width: '200px', height: '38px', marginRight: '68px', backgroundColor: filterButtonBackcolor}}></input>     
+                                  {/* backgroundColor: 'rgba(113, 150, 187, 0.5)'}}> */}
+              <button type='button' style={{marginRight: '40px', justifyContent: 'end'}} onClick={(e) => handleFilterToday()}>{(dateDueFrom || dateDueUntil || currentFilterListTypeValue.length>0 || currentFilterStatusValue.length>0) ? 'נקה סינון' : 'רק להיום'}</button>
             </div>
           </div>
-          <div style={{display: 'flex', flexDirection: 'row', gap: '2px', justifyContent: 'right', /* width: '33.7vw', */ paddingLeft: '5px', paddingRight: '5px', direction: 'rtl', textAlign: 'right'}}>
-            <Select 
-                  name="statuses"
-                  value={currentFilterStatusValue}
-                  options={filterStatusesData} 
-                  defaultValue={currentFilterStatusValue}
-                  isMulti                                                                                                        
-                  closeMenuOnSelect={true}
-                  onChange={(items) => handleFilterStatusChange(items)}
-                  isClearable={true}
-                  isRtl={true}
-                  placeholder='סנן ע״פ סטטוס'
-                  styles={comboStyles}/>
-            {/* <label style={{color: filterPanelForeColor, fontSize: '19px', alignSelf: 'center'}}>חפש טקסט:</label> */}
-            {/* Search */}
-            <input type='text'  value={searchText} 
-                                placeholder='הקלד טקסט לחיפוש'  
-                                onChange={(e) => setSearchText(e.target.value)}  
-                                style={{fontSize: '21px', width: '200px', height: '38px', marginRight: '68px', backgroundColor: filterButtonBackcolor}}></input>     
-                                {/* backgroundColor: 'rgba(113, 150, 187, 0.5)'}}> */}
-            <button type='button' style={{marginRight: '40px', justifyContent: 'end'}} onClick={(e) => handleFilterToday()}>{(dateDueFrom || dateDueUntil || currentFilterListTypeValue.length>0 || currentFilterStatusValue.length>0) ? 'נקה סינון' : 'רק להיום'}</button>
+          {/* Sort panel */}
+          <div id="divSort" style={{display: 'none', flexDirection: 'column', gap: '15px', width: '33.7vw', height: '8.5vh', marginRight: '30px', paddingBottom: '30px', paddingTop: '5px', direction: 'rtl', border: '2px solid #212020', backgroundColor: filterPanelBackcolor}}> 
+              <p style={{color: 'yellow', fontSize: '22px', fontWeight: '550', alignSelf: 'center'}}>מיון נתונים ע״פ</p>
+              <div style={{display: 'flex', flexDirection: 'row', gap: '15px', justifyContent: 'start', paddingLeft: '15px', paddingRight: '15px', direction: 'rtl', textAlign: 'right'/* , backgroundColor: 'green' */}}>
+                <button type='button' style={{backgroundColor: filterButtonBackcolor}} onClick={(e) => handleChangeSort('title')}>כותרת</button>
+                <button type='button' style={{backgroundColor: filterButtonBackcolor}} onClick={(e) => handleChangeSort('date_due')}>תאריך ביצוע</button>
+                <button type='button' style={{backgroundColor: filterButtonBackcolor}} onClick={(e) => handleChangeSort('date_update')}>תאריך עדכון אחרון</button>
+                <button type='button' style={{backgroundColor: filterButtonBackcolor}} onClick={(e) => handleChangeSort('list_type')}>סוג פריט</button>
+              </div>
           </div>
         </div>
 
         {/* List of item, Sort panel */}
-        <div style={{display: 'flex', flexDirection: 'column', gap: '5px', width: '34.0vw'}}>
+        <div style={{display: 'flex', flexDirection: 'column', gap: '10px', width: '34.0vw'}}>
           
           {/* List of items */}
           <div className="accordion" style={{/* backgroundColor: filterPanelBackcolor */}}>
@@ -1594,7 +1614,7 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
           </div>
          
           {/* Footer */}
-          <div style={{display: 'flex', flexDirection: 'row', gap: '10px', justifyContent: 'right', paddingRight: '30px', fontSize: '22px'}}>
+          <div style={{display: 'flex', flexDirection: 'row', gap: '10px', justifyContent: 'space-between', width: '33.8vw', marginRight: '30px', fontSize: '22px'}}>
             <label style={{color: 'white', direction: 'rtl', textAlign: 'right'}}>
                 <span>מס׳ פריטים:</span>  
                 &nbsp;
@@ -1607,23 +1627,15 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
                                                   ).length}
                 </span>
             </label>
-            &nbsp;&nbsp;
+            {/* &nbsp;&nbsp; */}
             <label style={{color: 'white', direction: 'rtl', textAlign: 'right'}}>
-                <span style={{color: 'white', fontWeight: '700px'}}>{(currentFilterListTypeValue.findIndex((item) => item.value === 98) === -1 ? 'עם ארכיון' : 'ללא ארכיון')}</span>  
+                <span style={{color: 'white', fontWeight: '700px'}}>{(currentFilterStatusValue.findIndex((item) => item.value === 98) === -1 ? 'עם ארכיון' : 'ללא ארכיון')}</span>  
             </label>
+             <button type='button' style={{height: '26px', backgroundColor: filterPanelBackcolor, color: filterPanelForeColor}} onClick={(e) => handleShowSortPanel()}>שינויי מיון</button>
           </div>
         </div>
 
-        {/* Sort panel */}
-        <div style={{display: 'flex', flexDirection: 'column', gap: '15px', width: '33.7vw', height: '8.5vh', marginRight: '30px', paddingBottom: '30px', paddingTop: '5px', direction: 'rtl', border: '2px solid #212020', backgroundColor: filterPanelBackcolor}}> 
-            <p style={{color: 'yellow', fontSize: '22px', fontWeight: '550', alignSelf: 'center'}}>מיון נתונים ע״פ</p>
-            <div style={{display: 'flex', flexDirection: 'row', gap: '15px', justifyContent: 'start', paddingLeft: '15px', paddingRight: '15px', direction: 'rtl', textAlign: 'right'/* , backgroundColor: 'green' */}}>
-              <button type='button' style={{backgroundColor: filterButtonBackcolor}} onClick={(e) => handleChangeSort('title')}>כותרת</button>
-              <button type='button' style={{backgroundColor: filterButtonBackcolor}} onClick={(e) => handleChangeSort('date_due')}>תאריך ביצוע</button>
-              <button type='button' style={{backgroundColor: filterButtonBackcolor}} onClick={(e) => handleChangeSort('date_update')}>תאריך עדכון אחרון</button>
-              <button type='button' style={{backgroundColor: filterButtonBackcolor}} onClick={(e) => handleChangeSort('list_type')}>סוג פריט</button>
-            </div>
-        </div>
+        
 
       </div>
       

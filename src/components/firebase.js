@@ -48,7 +48,7 @@ var isUpdatingInInsertMode = false;
 export var  messaging;
 export var G_UserID = 0;
 var vapikey = "BJzGRFAsiWNq8x6pGcgfoRbsfi0NZGVbY846c2WRHdUNeIYQw0ivtt1KdCxmD8_4L_rUz5Rm1E_LKBYU60miDgQ";
-const defaultVapiKey = vapikey;
+//const defaultVapiKey = vapikey;
 
 
 //await Init();

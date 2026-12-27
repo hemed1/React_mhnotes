@@ -33,7 +33,7 @@ self.addEventListener("push", function (event)
       ],
       data: 
       {
-        url: payloadData.url || self.location.origin,
+        url: self.location.origin,    //payloadData.url || self.location.origin,
         objectID: objectID,
         firebaseID: firebaseID,
       },
@@ -65,7 +65,8 @@ self.addEventListener("push", function (event)
 self.addEventListener("notificationclick", function (event) 
 {
   //console.log(event.notification);
-  let url = event.notification.data?.url || "?";
+  let url = event.notification.data?.url || "/";
+  url += String(url).endsWith("/") ? "" : "/";
   console.log("When Click on notification. url: " + url);
   //url += String(url).endsWith("/") ? "" : "/";
   const objectID = String(event.notification.data?.objectID ?? "0");

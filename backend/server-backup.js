@@ -118,7 +118,7 @@ cron.schedule("*/1 * * * *", async () =>
       {
         // 6. Use getMessaging().send() instead of legacy admin module
         const response = await getMessaging().send(message);
-        console.log(`Notification sent successfully for ID ${id}:\n`, response);
+        console.log(`Notification sent successfully for ID ${id}:`, response);
 
         await remindersRef.child(id).remove();
         //console.log(`Removed reminder ID ${id} from database.`);

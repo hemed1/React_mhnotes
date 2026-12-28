@@ -220,14 +220,14 @@ module.exports = async function handler(req, res)
               console.log("Sending message... " + reminder.text, ", objectID: " + objectID, ", firebaseID: " + firebaseID);
 
               const response = await getMessaging(app).send(message);
-              console.log(`Notification sent successfully for ID ${id}:\n`, response);
+              console.log(`Notification sent successfully for ID ${id}:`, response);
 
               await remindersRef.child(id).remove();
               sentCount++;
             }
             catch (dbError) 
             {
-              console.error(`Error sendiing message to: ${configs[i].serviceAccount.project_id}:\n`, dbError);
+              console.error(`Error sendiing message to: ${configs[i].serviceAccount.project_id}:`, dbError);
               results.push({ db: configs[i].serviceAccount.project_id, error: dbError.message });
             }
         }

@@ -1683,6 +1683,16 @@ function ListDataItem({index, selectedIndex, itemObject, selectedItem, onSelecte
     style = { backgroundImage: gradientColor, color: color };
   }
  
+  var listTypeDesc = dataListTypes.find((item) => item.value===itemObject.ListTypeID);
+  if (listTypeDesc)
+  {
+    listTypeDesc = listTypeDesc.label;
+  }
+  else
+  {
+    listTypeDesc = '';
+  }
+
 
   async function handleBackColor()
   { 
@@ -1745,8 +1755,9 @@ function ListDataItem({index, selectedIndex, itemObject, selectedItem, onSelecte
           </div>
           <p style={{ fontSize: '16px', color: color, textAlign: 'right', direction: 'rtl', paddingRight: '36px', paddingBottom: ((itemObject.DateDue!=='') ? '0px' : '18px')}}>
           {
-            (itemObject.DateDue!=='') ? Globals.dateSetFormatHebrew(itemObject.DateDue) + ' - ' + Globals.getRelativeDayTitle(itemObject.DateDue) : ''
+            ((itemObject.DateDue!=='') ? Globals.dateSetFormatHebrew(itemObject.DateDue) + ' - ' + Globals.getRelativeDayTitle(itemObject.DateDue) : '' ) 
           }
+          <span style={{color: '#312ece' /* Globals.getColorByListType(itemObject.ListTypeID) */, fontWeight: '600'}}>{", " + listTypeDesc}</span>
           </p>
           
         </div> 

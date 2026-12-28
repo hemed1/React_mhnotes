@@ -62,7 +62,6 @@ export default function App(/*  {dbData} */ )
 {
   const dbData = {'dataNotes': dataNotes, 'dataBaseTable': dataBaseTable, 'dataChilds': dataChilds, 'dataListTypes': dataListTypes, 'dataStatuses': dataStatuses, 'dataSubject': dataSubject};
   const [selectedItem, setSelectedItem] = useState(null);
-  //const [isWindowOpen, setIsWindowOpen] = useState(false);
   const [data, setData] = useState(dbData);   //initDB());
   const [isShowGrid, setIsShowGrid] = useState(false);
   const [gridData, setGridData] = useState(null);
@@ -73,8 +72,8 @@ export default function App(/*  {dbData} */ )
   const [isShowPasswordScreen, setIsShowPasswordScreen] = useState(true);
   const [isShowDatabasesManage, setIsShowDatabasesManage] = useState(false);
   //const [isAddFromThisDevice, setIsAddFromThisDevice] = useState(false);
-
   const [token, setToken] = useState("");
+
 
   // Get URL parameters like ?=dbIndex = 1
   //checkUrlComeWithObjectID();
@@ -451,15 +450,14 @@ export default function App(/*  {dbData} */ )
 
   function handleSaveLookup(tableName, newData)
   {
-    const sortedList = [...newData].sort((a, b) => String(a.label).localeCompare(String(b.label)));
-    newData = sortedList;
-    
-    dataSubject = sortedList;
-    const newList = {...data, dataSubject: dataSubject }
-    
-    setData(newList);
+    if (tableName==="TBL_Subjects")
+    {
+      dataSubject = newData;
+      const newList = {...data, dataSubject: dataSubject }
+      setData(newList);
+    }
 
-    setSelectedItem(null);
+    //setSelectedItem(null);
     handleSelectItem(selectedItem);
   }
 
@@ -1046,6 +1044,7 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
 {
   const [selectedIndex, setSelectedIndex] = useState(null);
   const [sortBy, setSortBy] = useState('date_update'); 
+  const [sortByDesc, setSortByDesc] = useState('תאריך עדכון אחרון'); 
   const [searchText, setSearchText] = useState('');
   const [isWithArchive, setIsWithArchive] = useState(false);
   const [currentFilterListTypeValue, setCurrentFilterListTypeValue] = useState([]);
@@ -1198,7 +1197,6 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
                             {
                               var filters = [];
                               var result = [];
-                              
 
                               for (let i=0; i<currentFilterListTypeValue.length; i++)
                               {
@@ -1354,7 +1352,25 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
       setIsWithArchive(!isWithArchive);
     }
 
+    var desc = "";
+    switch (text) 
+    {
+      case "title":
+        desc = 'כותרת';
+        break;
+      case "list_type":
+        desc = 'סוג פריט';
+        break;
+      case "date_due":
+        desc = 'תאריך ביצוע';
+        break;
+      case "date_update":
+      default:
+        desc = 'תאריך עדכון אחרון';
+        break;
+    }
     setSortBy(text);
+    setSortByDesc(desc);
   }
 
   function handleFilterToday()
@@ -1614,22 +1630,25 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
           </div>
          
           {/* Footer */}
-          <div style={{display: 'flex', flexDirection: 'row', gap: '10px', justifyContent: 'space-between', width: '33.8vw', marginRight: '30px', fontSize: '22px'}}>
-            <label style={{color: 'white', direction: 'rtl', textAlign: 'right'}}>
-                <span>מס׳ פריטים:</span>  
+          <div style={{display: 'flex', flexDirection: 'row', gap: '10px', justifyContent: 'space-between', width: '33.7vw', marginRight: '30px', fontSize: '22px'}}>
+            <label style={{direction: 'rtl', textAlign: 'right'}}>
+                <span style={{color: 'black'}}>מס׳ פריטים:</span>  
                 &nbsp;
-                <span style={{color: 'yellow', fontWeight: '600px'}}>
+                <span style={{color: 'yellow', fontWeight: '500px'}}>
                                   {sortedProducts
                                                 .filter((item) => 
                                                   (String(searchText).trim() !== '')  
                                                   ? ((String(item.Title).indexOf(searchText)>-1) || (String(item.Description).indexOf(searchText)>-1))
                                                   : true
-                                                  ).length}
+                                                ).length}
                 </span>
             </label>
             {/* &nbsp;&nbsp; */}
-            <label style={{color: 'white', direction: 'rtl', textAlign: 'right'}}>
-                <span style={{color: 'white', fontWeight: '700px'}}>{(currentFilterStatusValue.findIndex((item) => item.value === 98) === -1 ? 'עם ארכיון' : 'ללא ארכיון')}</span>  
+            <label style={{direction: 'rtl', textAlign: 'right'}}>
+                <span style={{color: 'black'}}>ממויין ע״פ: </span>  
+                &nbsp;
+                <span style={{color: 'white', fontWeight: '500px'}}>{sortByDesc}</span>  
+                {/* <span style={{color: 'white', fontWeight: '700px'}}>{(currentFilterStatusValue.findIndex((item) => item.value === 98) === -1 ? 'עם ארכיון' : 'ללא ארכיון')}</span>   */}
             </label>
              <button type='button' style={{height: '26px', backgroundColor: filterPanelBackcolor, color: filterPanelForeColor}} onClick={(e) => handleShowSortPanel()}>שינויי מיון</button>
           </div>
@@ -1840,7 +1859,7 @@ function NoteScreen({ selectedItem, onSelectedItem, onSaveData, onSaveLookup })
       option: (styles, { data, isDisabled, isFocused, isSelected }) => {
         const color = '#7a769e';
         return {
-          ...styles, /* backgroundColor: 'red', */ fontSize: '21px', height: '30px',
+          ...styles, /* backgroundColor: 'red', */ fontSize: '21px'/* , height: '30px' */,
          
           /// BackColor of List
           //color: 'white',
@@ -2075,7 +2094,8 @@ function NoteScreen({ selectedItem, onSelectedItem, onSaveData, onSaveLookup })
           FirebaseHandle.setFuncWhenUpdate(null);
 
           result = await FirebaseHandle.DeleteRecord("TBL_Notes", selectedObject.FirebaseID);
-
+          //result = await FirebaseHandle.DeleteRecord("TBL_Reminders", selectedObject.FirebaseID);
+          
           result = await deleteSubTasks(true);
 
           FirebaseHandle.setFuncWhenUpdate(funcWhenUpdate3);
@@ -2084,13 +2104,13 @@ function NoteScreen({ selectedItem, onSelectedItem, onSaveData, onSaveLookup })
           {
             selectedItem.SubTasks = [];
             selectedObject.SubTasks = [];
-            setSelectedObject(selectedObject);
+            //setSelectedObject(selectedObject);
              // Predicate function: removes the item matching the given ID
             const handleRemove = (idToRemove) => {
               return ([...dataNotes].filter(item => item.NoteID !== idToRemove));
             };
             dataNotes = handleRemove(selectedObject.NoteID);
-            notifierRef.current.success("הפריט נמחק בהצלחה!");
+            message = "הפריט נמחק בהצלחה";
           }
           else
           {
@@ -2114,7 +2134,7 @@ function NoteScreen({ selectedItem, onSelectedItem, onSaveData, onSaveLookup })
       await onSaveData([dataNotes, dataChilds], selectedObject, true, save);
 
       /// After Refresh records, Point to the Updated note
-      if (saveMode === saveModeEn.INSERT || saveMode === saveModeEn.UPDATE)
+      if (save === saveModeEn.INSERT || save === saveModeEn.UPDATE)
       {
           onSelectedItem(selectedObject);
       }
@@ -2209,7 +2229,7 @@ function NoteScreen({ selectedItem, onSelectedItem, onSaveData, onSaveLookup })
       return result;
     }
 
-    //** Delete the Old record in Update mode */
+    ///** Delete the Old record in Update mode */
     //** The object 'selectedObject' with return from this func, without the SubTasks records must be delete
     async function deleteSubTasks(isDeleteAnyWay) 
     {
@@ -2310,13 +2330,18 @@ function NoteScreen({ selectedItem, onSelectedItem, onSaveData, onSaveLookup })
       //return newLine
     };
 
-    function handleAddLookupItem(title, tableName, data)
+    function handleLookupItemsChange(title, tableName, data)
     {
       setLookupTitle(title);
       setLookupTableName(tableName);
       setLookupData(data);
 
       setShowLookupScreen(true);
+    }
+
+    function handleSaveLookup()
+    {
+      onSaveLookup("TBL_Subjects", dataSubject);
     }
 
     function handleBackColor()
@@ -2395,9 +2420,9 @@ function NoteScreen({ selectedItem, onSelectedItem, onSaveData, onSaveLookup })
                       onChange={(e) => handleSubjectsChange(e)}
                       isClearable={true}
                       isRtl={true}
-                      placeholder="בחר מילות-מפתח, תוויות"
+                      placeholder= "בחר/י מילות מפתח"
                       styles={comboStyles}/>}/>
-                <button type='button'  style={{width: '12px', height: '38px', alignSelf: 'AlignLeft', marginTop: '25px'}} onClick={(e) => handleAddLookupItem('תגים', 'TBL_Subjects', dataSubject)}>+</button>
+                <button type='button'  style={{width: '12px', height: '38px', alignSelf: 'AlignLeft', marginTop: '25px'}} onClick={(e) => handleLookupItemsChange('תגים', 'TBL_Subjects', dataSubject)}>+</button>
               </div>
 
               <hr/>
@@ -2544,7 +2569,7 @@ function NoteScreen({ selectedItem, onSelectedItem, onSaveData, onSaveLookup })
           }
 
           {showLookupScreen &&
-                    <Globals.LookupManage title={lookupTitle} tableName={lookupTableName} originalData={lookupData} onClose={(e) => setShowLookupScreen(false)} onSaveLookup={onSaveLookup} />
+                    <Globals.LookupManage title={lookupTitle} tableName={lookupTableName} originalData={lookupData} onClose={(e) => setShowLookupScreen(false)} onSaveLookup={handleSaveLookup} />
           }
         
         </form>

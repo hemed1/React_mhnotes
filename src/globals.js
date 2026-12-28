@@ -354,9 +354,9 @@ export function LookupManage({ title, tableName, originalData, onClose, onSaveLo
 
   async function handleSaveLookup()
   {
-    await saveLookups();
+    const newData = await saveLookups();
 
-    onSaveLookup(tableName, data); 
+    onSaveLookup(tableName, newData); 
     onClose();
   }
 
@@ -398,7 +398,7 @@ export function LookupManage({ title, tableName, originalData, onClose, onSaveLo
         }
     }
 
-    const sort = [...originalData].sort((a, b) => a.value - b.value);
+    var sort = [...originalData].sort((a, b) => a.value - b.value);
     var id = Number(sort[sort.length-1][sourceFieldNameID]) + 1;
     for (const item of data) 
     {
@@ -407,7 +407,11 @@ export function LookupManage({ title, tableName, originalData, onClose, onSaveLo
       id++;
     }
 
-    setLblMessage(`${data.length} פריטים`);
+    original = await GetTableDataSync(tableName);
+    original = [...original].sort((a, b) => String(a.Description).localeCompare(b.Description));
+
+    setLblMessage(`${original.length} פריטים`);
+    setData(original);
 
     if (result)
     {
@@ -417,7 +421,9 @@ export function LookupManage({ title, tableName, originalData, onClose, onSaveLo
     {
       alert("שגיאה בשמירת הנתונים!");
     } 
+
     
+    return original;
   }
 
   const targetControlRef = useRef(null);
@@ -466,7 +472,7 @@ export function LookupManage({ title, tableName, originalData, onClose, onSaveLo
     <div
       style={{
         position: "absolute",
-        left: '200px',
+        left: '0px',
         inset: 0,
         zIndex: 50,
         display: "flex",
@@ -479,8 +485,8 @@ export function LookupManage({ title, tableName, originalData, onClose, onSaveLo
       <div
         style={{
           position: 'absolute',
-          left: '300px',
-          top: '250px',
+          left: '0px',
+          top: '0px',
           inset: 0,
           background: "rgba(20, 28, 46, 0.45)",
         }}
@@ -491,7 +497,9 @@ export function LookupManage({ title, tableName, originalData, onClose, onSaveLo
         style={{
           position: 'fixed',
           width: "min(480px, 92vw)",
-          height: "100%",
+          height: "99%",
+          left: '0px',
+          top: '0px',
           background: "#e5e1d8",
           boxShadow: "-12px 0 32px rgba(20,28,46,0.18)",
           display: "flex",
@@ -585,7 +593,6 @@ export function LookupManage({ title, tableName, originalData, onClose, onSaveLo
               </span>
           </div>
         </div>
-
 
 
         {/* Main Rows Div */}

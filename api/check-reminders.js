@@ -30,14 +30,14 @@ module.exports = async function handler(req, res)
     const rawUrls = process.env.FIREBASE_DATABASE_URLS;   // || process.env.FIREBASE_DATABASE_URL || "";
 
     const databaseUrls = rawUrls.split(";").map((url) => url.trim()).filter(Boolean);
-    console.log("databaseUrls test: " + databaseUrls[0] + "***" + databaseUrls[1] + "***" + databaseUrls[2] +"***");
     const databaseUrlsClean = databaseUrls.map((item) => item.split("?")[0].replace(/\/$/, ""));
+    console.log("databaseUrlsClean test: " + databaseUrlsClean[0] + "***" + databaseUrlsClean[1] + "***" + databaseUrlsClean[2]);
     var firebaseConfigs     = databaseUrls.map((item) => item.split("?")[1]);
     firebaseConfigs         = firebaseConfigs.map((item) => JSON.parse(item));
     var serviceAccounts     = rawServiceAccounts.split("?");  
     //serviceAccounts         = serviceAccounts.map((item) => JSON.parse(item));
  
-    console.log("databaseUrlsClean: " + databaseUrlsClean[0] + "***" + databaseUrlsClean[1] + "***" + databaseUrlsClean[2] +"***");
+    console.log("databaseUrlsClean: " + databaseUrlsClean[0] + "***" + databaseUrlsClean[1] + "***" + databaseUrlsClean[2]);
     console.log("firebaseConfigs: " + firebaseConfigs[0] + '\n' + firebaseConfigs[1]+ '\n');
     console.log("serviceAccounts: " + String(serviceAccounts[0]) + '\n' + String(serviceAccounts[1]) + '\n' + String(serviceAccounts[2]));
     //console.log("serviceAccounts: " + String(serviceAccounts[0].project_id) + '\n' + String(serviceAccounts[1].project_id) + '\n' + String(serviceAccounts[2].project_id));
@@ -133,7 +133,7 @@ module.exports = async function handler(req, res)
     // 5. Loop on All Apps, Url's
     for (let i = 0; i < databaseUrlsClean.length; i++) 
     {
-      const url = databaseUrlsClean[i];
+      //const url = databaseUrlsClean[i];
       
       try 
       {

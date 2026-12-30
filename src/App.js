@@ -247,18 +247,18 @@ export default function App(/*  {dbData} */ )
   // }
 
   //** Get URL parameters like ?=dbIndex = 1 */
-  async function checkUrlComeWithObjectID()
-  {
-    // Get URL parameters like ?=dbIndex = 1
-    const queryParameters = new URLSearchParams(window.location.search)
-    const noteID = queryParameters.get("NoteID")
-    if (noteID && noteID!=="")
-    {
-        alert(noteID);
-        const record = await FirebaseHandle.GetQuerySync("TBL_Notes", "NoteID", "=", noteID);
-        setSelectedItem(record[0]);
-    }
-  }
+  // async function checkUrlComeWithObjectID()
+  // {
+  //   // Get URL parameters like ?=dbIndex = 1
+  //   const queryParameters = new URLSearchParams(window.location.search)
+  //   const noteID = queryParameters.get("NoteID")
+  //   if (noteID && noteID!=="")
+  //   {
+  //       alert(noteID);
+  //       const record = await FirebaseHandle.GetQuerySync("TBL_Notes", "NoteID", "=", noteID);
+  //       setSelectedItem(record[0]);
+  //   }
+  // }
 
   //** Save/Send scheduled Reminder notification*/
   const saveScheduleReminder = async (recordObject, saveMode) => 
@@ -582,8 +582,8 @@ export default function App(/*  {dbData} */ )
                           {caption: 'תגיות', fieldName: 'SubjectLabels', type: 'string', width: '230px', color: '#303033'},
                           {caption: 'ת. ביצוע', fieldName: 'DateDue', type: 'date', width: '200px', color: '#303033'},
                           {caption: 'מועדפים', fieldName: 'IsFavorite', type: 'number', width: '110px', color: '#303033'},
-                          {caption: 'מזהה רשומה', fieldName: 'FirebaseID', type: 'string', width: '280px', color: '#303033'},
                           {caption: 'ת. עדכון אחרון', fieldName: 'LastUpdateDate', type: 'date', width: '240px', color: '#303033'},
+                          {caption: 'מזהה רשומה', fieldName: 'FirebaseID', type: 'string', width: '280px', color: '#303033'},
                         ]
 
     GridHandle.GridReset();
@@ -973,7 +973,7 @@ export default function App(/*  {dbData} */ )
                 data={dataNotes} 
                 selectedItem ={selectedItem} 
                 onSelectedItem={handleSelectItem} 
-                onSaveData={handleSaveData} />
+                onSaveData={handleSaveData}/>
 
             {selectedItem && 
                 <NoteScreen 
@@ -1052,6 +1052,9 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
   const [dateDueFrom, setDateDueFrom] = useState(null);
   const [dateDueUntil, setDateDueUntil] = useState(null);
   
+  const [isShowGridForRestore, setIsShowGridForRestore] = useState(false);
+  const [isShowGrid, setIsShowGrid] = useState(isShowGridForRestore);
+  const [gridData, setGridData] = useState(null);
   const filterPanelBackcolor = "var(--color-panel_5)";
   const filterPanelForeColor = "#fefeff";
   const filterButtonBackcolor = "#fefeff";
@@ -1076,13 +1079,13 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
     {label: 'הועברו לארכיון', value: statusesEn.Archived},
     {label: 'הושלמו חלקית', value: statusesEn.Done_partially}
   ]
-  const comboStyles = {      /* StylesConfig<ColourOption, true> */
+  const comboStyles = {
 
-      control: (styles) => ({ ...styles, backgroundColor: filterButtonBackcolor, height: '38px', minWidth: '255px', color: 'blue', fontSize: '20px', textAlign: 'right', direction: 'rtl', boxShadow: '5px 4px 5px rgba(90, 90, 94, 0.6)' }),
+      control: (styles) => ({ ...styles, backgroundColor: filterButtonBackcolor, height: '38px', minWidth: '255px', color: 'blue', fontSize: '21px', textAlign: 'right', direction: 'rtl', boxShadow: '5px 4px 5px rgba(90, 90, 94, 0.6)' }),
       option: (styles, { data, isDisabled, isFocused, isSelected }) => {
         const color = '#7a769e';
         return {
-          ...styles, /* backgroundColor: 'red', */ fontSize: '21px', /* height: '30px', */
+          ...styles, /* backgroundColor: 'red', */ fontSize: '21px', fontWeight: '400', /* height: '30px', */
          
           /// BackColor of List
           //color: 'white',
@@ -1106,6 +1109,7 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
           // Mouse Down colors
           ':active': {
             ...styles[':active'],
+            fontSize: '21px',
             color: '#fff',                         /// Mouse Down ForeColor      
             backgroundColor: !isDisabled
                                 ? isSelected
@@ -1120,16 +1124,20 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
         return {
           ...styles,
           backgroundColor: color,
-          color: 'blue'
+          color: 'blue',
+          fontSize: '21px'
           /* width: '100px' */
         };
       },
+      //** When multi selelct - What shown in choosen line */
       multiValueLabel: (styles, { data }) => ({
         ...styles,
+        fontSize: '21px',
         color: '#1b06b7',   /// Selected items in row ForeColor
       }),
       multiValueRemove: (styles, { data }) => ({
         ...styles,
+        fontSize: '21px',
         color: 'rgba(192, 124, 124, 0.51)',
         ':hover': {
           backgroundColor: '#3c6c31',
@@ -1155,42 +1163,36 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
 
                             const filteredData = getDateFilter(filteredDataStatus);
 
+                            var sorted = filteredData;
+
+                            //changeVisibility(false, sorted);
+
                             /* Sorting */
                             switch (sortBy)
                             {
                               case 'list_type':
-                                return [...filteredData].sort((a, b) => a.ListTypeID - b.ListTypeID);
+                                sorted = [...filteredData].sort((a, b) => a.ListTypeID - b.ListTypeID);
+                                changeVisibility(false, sorted);
+                                return sorted;
 
-                              
                               case 'title': 
-                                return [...filteredData].sort((a, b) => String(a.Title).localeCompare(String(b.Title)));
-                              
-                              // case 'today':
-                              //   const today = new Date();
-                              //   const dataTmp = [...filteredData].filter((item) => (new Date(item.DateDue)).toDateString() === today.toDateString());
-                              //   return [...dataTmp].sort((a, b) =>
-                              //   (
-                              //                       ((b.DateDue!==null && b.DateDue !== "") 
-                              //                       ? (new Date(String(b.DateDue).replace('T', ' ').replace(', ', ' ')))
-                              //                       : "")
-                              //                     -
-                              //                       ((a.DateDue !== null && a.DateDue !== "")
-                              //                       ? (new Date(String(a.DateDue.replace('T', ' ').replace(', ', ' '))))
-                              //                       : "")
-                              //                     ));
-                              
+                                sorted = [...filteredData].sort((a, b) => String(a.Title).localeCompare(String(b.Title)));
+                                changeVisibility(false, sorted);
+                                return sorted;
+
                               case 'date_due':
-                                return [...filteredData].sort((a, b) => (String(a.DateDue).localeCompare(String(b.DateDue))));
+                                sorted = [...filteredData].sort((a, b) => (String(b.DateDue).localeCompare(String(a.DateDue))));
+                                changeVisibility(false, sorted);
+                                return sorted;
 
                               case 'date_update':
                               default:
-                                return [...filteredData].sort((a, b) => 
-                                                  (
-                                                    ((b.LastUpdateDate && b.LastUpdateDate !== "") && (a.LastUpdateDate && a.LastUpdateDate !== "")
-                                                    ? String(b.LastUpdateDate).localeCompare(String(a.LastUpdateDate))
-                                                    : ""
-                                                  )));
+                                sorted = [...filteredData].sort((a, b) => (String(b.LastUpdateDate).localeCompare(String(a.LastUpdateDate))));
+                                changeVisibility(false, sorted);
+                                return sorted;
+
                             }
+                            
 
                             //** Filter by List Type */
                             function setFilterListTypeQuery(allData) 
@@ -1338,7 +1340,7 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
                               return result;
                             }
 
-                          }, [data, sortBy, currentFilterListTypeValue, currentFilterStatusValue, dateDueFrom, dateDueUntil]);
+                          }, [data, sortBy, currentFilterListTypeValue, currentFilterStatusValue, dateDueFrom, dateDueUntil/* , changeVisibility */]);
 
 
 
@@ -1389,31 +1391,17 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
       setDateDueFrom(date);
       setDateDueUntil(date);
     }
+    //changeVisibility(false);
   }
 
-  // async function handleInsert()
-  // {
-  //     const itemObject = Note();
-  //     onSelectedItem(itemObject);
-  // }
-
-  /// Just for update 'selectedIndex' var
-  function handleChangeSelectItem(itemObject, index)
+  //** Just for update 'selectedIndex' var */
+  function handleChangeSelectListItem(itemObject, index)
   {
     isAddFromThisDevice = true;
     setSelectedIndex(index);
     onSelectedItem(itemObject);
   }
 
-  function handleFilterLitTypeChange(selectedValues)
-  {
-    setCurrentFilterListTypeValue(selectedValues);
-  }
- 
-  function handleFilterStatusChange(selectedValues)
-  {
-    setCurrentFilterStatusValue(selectedValues);
-  }
   // const getFilterQuery = (record) => 
   // {
   //   var result = (currentFilterListTypeValue.length === 0);
@@ -1499,6 +1487,7 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
     {
       setDateDueFrom(null);
     }
+    //changeVisibility(false);
   }
 
   function handleChangeDateUntilFilter(date)
@@ -1520,6 +1509,7 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
     {
       setDateDueUntil(null);
     }
+    //changeVisibility(false);
   }
 
   function handleShowSortPanel()
@@ -1528,18 +1518,163 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
     panel.style.display = (panel.style.display==='none') ? 'flex' : 'none';
   }
 
+  function changeVisibility(isChangeVisibility = false, data)
+  {
+    if (isChangeVisibility)
+    {
+      setIsShowGrid(!isShowGrid);
+    }
+
+    const arrayColumns = [
+                          {caption: 'מזהה', fieldName: 'NoteID', type: 'number', width: '100px', color: '#303033'}, 
+                          {caption: 'כותרת', fieldName: 'Title', type: 'string', width: '320px', color: '#c73c20'},
+                          {caption: 'תיאור', fieldName: 'Description', type: 'string', width: '400px', color: '#303033'},
+                          {caption: 'ת. ביצוע', fieldName: 'DateDue', type: 'date', width: '200px', color: '#303033'},
+                          {caption: 'סוג פריט', fieldName: 'ListTypeID', type: 'number', width: '160px', color: '#303033', lookupTable: dataListTypes},
+                          {caption: 'סטטוס', fieldName: 'StatusID', type: 'number', width: '160px', color: '#303033', lookupTable: dataStatuses},
+                          {caption: 'תגיות', fieldName: 'SubjectLabels', type: 'string', width: '230px', color: '#303033'},
+                          {caption: 'ת. עדכון אחרון', fieldName: 'LastUpdateDate', type: 'date', width: '240px', color: '#303033'},
+                          {caption: 'מזהה רשומה', fieldName: 'FirebaseID', type: 'string', width: '280px', color: '#303033'},
+                        ];
+
+    GridHandle.GridReset();
+
+    setGridData(
+      <GridHandle.GridWidget  data={data} title='ניהול פריטים' tableName='TBL_Notes' arrayColumns={arrayColumns} 
+                              top='190px' left='150px' width='2080px' height='710px'  onChooseRowFuncName={handleOnChooseGridRow}  onSaveFuncName={onGridSaveFuncName} />
+    );
+  }
+
+  async function onGridSaveFuncName( tableName, records)
+  {
+    var result = false;
 
 
+    for (var i=0; i<records.length; i++)
+    {
+      const record = records[i];
+      const values = {}; 
+      values[record.fieldName] = record.value;
+
+      if (record.value === 'deleted')
+      {
+        result = await FirebaseHandle.DeleteRecord(tableName, record.id);
+        dataNotes = [...dataNotes].filter((item) => item.id !== record.id);
+      }
+      else
+      {
+        /// Check if record haz field 'FierebaseID' to find the record in Firebase
+        if (record.itemObject && record.itemObject['FirebaseID'] === undefined)
+        {
+          const dataFound = await FirebaseHandle.GetQuerySync(tableName, "ID", "=", record.id)
+                        .then((data) => 
+                              {
+                                return data;
+                              })
+                        .catch((error) => function() 
+                              { 
+                                console.error("Error updating record:", error);
+                              });
+          if (dataFound && dataFound.length > 0 && dataFound[0]['FirebaseID'] !== undefined)
+          {
+            record.id = dataFound[0]['FirebaseID'];
+          }
+        }
+        
+        result = await FirebaseHandle.UpdateField(tableName, record.id, values);
+        
+        if (tableName === 'TBL_Notes')
+        {
+          dataNotes = [...dataNotes].map((item) => (item.id === record.id) ? {...record.itemObject, [record.fieldName]: record.value} : item);
+        }
+      }
+    
+    }
+
+  
+    if (records.length>0)
+    {
+      if (result)
+      {
+          notifierRef.current.success("השמירה הצליחה");
+      }
+      else
+      {
+          notifierRef.current.alert("השמירה נכשלה");
+      }
+    }
+
+
+    let newList;
+    let newData;
+
+    switch (tableName)
+    {
+      case 'TBL_Databases':
+        newData = await FirebaseHandle.GetTableDataSync("TBL_Databases");
+        newList = {...data, dataBaseTable: newData };
+        break;
+
+      case 'TBL_NotesChilds':
+        newData = await FirebaseHandle.GetTableDataSync("TBL_NotesChilds");
+        newList = {...data, dataChilds: newData };
+        break;
+
+      case 'TBL_ListTypes':
+        newData = await FirebaseHandle.GetTableDataSync("TBL_ListTypes");
+        newList = {...data, dataListTypes: newData }
+        break;
+
+      case 'TBL_Statuses':
+        newData = await FirebaseHandle.GetTableDataSync("TBL_Statuses");
+        newList = {...data, dataStatuses: newData }
+        break;
+      case 'TBL_Subjects':
+        newData = await FirebaseHandle.GetTableDataSync("TBL_Subjects");
+        newList = {...data, dataSubject: newData }
+        break;
+
+      case 'TBL_Notes':
+      default:
+        newData = await FirebaseHandle.GetTableDataSync("TBL_Notes");
+        newList = {...data, dataNotes: newData }
+    }
+    
+    //setData(newList);
+
+    return newData;
+  }
+
+   //** After choose row in Grid - Open Order screen */
+  async function handleOnChooseGridRow(record, tableName)
+  {
+    setIsShowGridForRestore(true);
+    setIsShowGrid(false);
+
+    handleChangeSelectListItem(record, selectedIndex);
+  }
+
+
+  
 
   return (
     
       <div style={{display: 'flex', flexDirection: 'column', gap: '8px', width: '100%', height: '100%', padding: '0px', margin: '0px'}}>
 
+        {/* Buttons, Filter panel, Sort panel */}
         <div style={{display: 'flex', flexDirection: 'row', gap: '0.8vw', width: '100%'}}>
+          
           {/* Buttons, Filter panel  */}
-          <div style={{display: 'flex', flexDirection: 'column', gap: '15px', width: '33.7vw', height: '13.0vh', marginRight: '30px', paddingLeft: '5px', paddingRight: '5px', direction: 'rtl', textAlign: 'right', border: '2px solid #212020', backgroundColor: filterPanelBackcolor}}>
-            <p style={{color: 'yellow', fontSize: '22px', fontWeight: '550', textAlign: 'center'}}>סינון נתונים</p>
-            <div style={{display: 'flex', flexDirection: 'row', gap: '2px', justifyContent: 'right', /* width: '33.7vw', */ paddingLeft: '5px', paddingRight: '5px', direction: 'rtl', textAlign: 'right'/* , backgroundColor: 'yellow' */}}>
+          <div style={{display: 'flex', flexDirection: 'column', gap: '15px', width: '33.7vw', height: '14.0vh', marginRight: '30px', paddingLeft: '5px', paddingRight: '5px', direction: 'rtl', textAlign: 'right', border: '2px solid #fff', backgroundColor: filterPanelBackcolor}}>            {/* #212020 */}
+            
+            {/* Title, Change visibility */}
+            <div style={{display: 'flex', flexDirection: 'row', gap: '2px', paddingRight: '5px', paddingLeft: '5px', paddingTop: '10px', justifyContent: 'space-between'/* , backgroundColor: 'yellow' */}}>
+              <p style={{color: 'yellow', fontSize: '22px', fontWeight: '550', textAlign: 'center'}}>סינון נתונים</p>
+              <button type='button' style={{height: '27px'}} onClick={(e) => changeVisibility(true, sortedProducts)}>שינויי תצוגה</button>
+            </div>
+
+            {/* Line 1 - ListType combi, dates */}
+            <div style={{display: 'flex', flexDirection: 'row', gap: '2px', justifyContent: 'space-between', paddingLeft: '5px', paddingRight: '5px', direction: 'rtl', textAlign: 'right'/* , backgroundColor: 'yellow' */}}>
               <Select 
                     name="cmbListType"
                     value={currentFilterListTypeValue}
@@ -1547,13 +1682,12 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
                     defaultValue={currentFilterListTypeValue}
                     isMulti                                                                                                        
                     closeMenuOnSelect={true}
-                    onChange={(items) => handleFilterLitTypeChange(items)}
+                    onChange={(items) => setCurrentFilterListTypeValue(items)}
                     isClearable={true}
                     isRtl={true}
                     placeholder='סנן ע״פ סוג-פריט'
                     styles={comboStyles}/>
-              
-              <div style={{display: 'flex', gap: '7px'}}>
+              <div style={{display: 'flex', gap: '7px', marginRight: '15px'}}>
                 <label style={{color: filterPanelForeColor, fontSize: '19px', alignSelf: 'center'}}>מתאריך:</label>
                 <input id="txt_dateDueFrom"  type="date" value={dateDueFrom} style={{width: '150px', height: '39px', backgroundColor: filterButtonBackcolor}} onChange={(e) => handleChangeDateFromFilter(e.target.value)}></input>
               </div>
@@ -1562,7 +1696,9 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
                 <input id="txt_dateDueUntil" type="date" value={dateDueUntil} style={{width: '150px', height: '39px', backgroundColor: filterButtonBackcolor}} onChange={(e) => handleChangeDateUntilFilter(e.target.value)}></input>
               </div>
             </div>
-            <div style={{display: 'flex', flexDirection: 'row', gap: '2px', justifyContent: 'right', /* width: '33.7vw', */ paddingLeft: '5px', paddingRight: '5px', direction: 'rtl', textAlign: 'right'}}>
+
+            {/* Line 2 - Status combo, Text Search, Today button */}
+            <div style={{display: 'flex', flexDirection: 'row', gap: '2px', justifyContent: 'space-between', paddingLeft: '5px', paddingRight: '5px', direction: 'rtl', textAlign: 'right'}}>
               <Select 
                     name="statuses"
                     value={currentFilterStatusValue}
@@ -1570,7 +1706,7 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
                     defaultValue={currentFilterStatusValue}
                     isMulti                                                                                                        
                     closeMenuOnSelect={true}
-                    onChange={(items) => handleFilterStatusChange(items)}
+                    onChange={(items) => setCurrentFilterStatusValue(items)}
                     isClearable={true}
                     isRtl={true}
                     placeholder='סנן ע״פ סטטוס'
@@ -1580,13 +1716,14 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
               <input type='text'  value={searchText} 
                                   placeholder='הקלד טקסט לחיפוש'  
                                   onChange={(e) => setSearchText(e.target.value)}  
-                                  style={{fontSize: '21px', width: '200px', height: '38px', marginRight: '68px', backgroundColor: filterButtonBackcolor}}></input>     
+                                  style={{fontSize: '21px', width: '200px', height: '38px', marginRight: '75px', backgroundColor: filterButtonBackcolor}}></input>     
                                   {/* backgroundColor: 'rgba(113, 150, 187, 0.5)'}}> */}
               <button type='button' style={{marginRight: '40px', justifyContent: 'end'}} onClick={(e) => handleFilterToday()}>{(dateDueFrom || dateDueUntil || currentFilterListTypeValue.length>0 || currentFilterStatusValue.length>0) ? 'נקה סינון' : 'רק להיום'}</button>
             </div>
           </div>
+
           {/* Sort panel */}
-          <div id="divSort" style={{display: 'none', flexDirection: 'column', gap: '15px', width: '33.7vw', height: '8.5vh', marginRight: '30px', paddingBottom: '30px', paddingTop: '5px', direction: 'rtl', border: '2px solid #212020', backgroundColor: filterPanelBackcolor}}> 
+          <div id="divSort" style={{display: 'none', flexDirection: 'column', gap: '15px', width: '33.7vw', height: '8.5vh', marginRight: '30px', paddingBottom: '30px', paddingTop: '5px', direction: 'rtl', border: '2px solid #fff', backgroundColor: filterPanelBackcolor}}> 
               <p style={{color: 'yellow', fontSize: '22px', fontWeight: '550', alignSelf: 'center'}}>מיון נתונים ע״פ</p>
               <div style={{display: 'flex', flexDirection: 'row', gap: '15px', justifyContent: 'start', paddingLeft: '15px', paddingRight: '15px', direction: 'rtl', textAlign: 'right'/* , backgroundColor: 'green' */}}>
                 <button type='button' style={{backgroundColor: filterButtonBackcolor}} onClick={(e) => handleChangeSort('title')}>כותרת</button>
@@ -1597,64 +1734,65 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
           </div>
         </div>
 
-        {/* List of item, Sort panel */}
-        <div style={{display: 'flex', flexDirection: 'column', gap: '10px', width: '34.0vw'}}>
-          
-          {/* List of items */}
-          <div className="accordion" style={{/* backgroundColor: filterPanelBackcolor */}}>
-            <ul className='list_menu' key="friend-list">
-            {
-              sortedProducts
-                        .filter((item) => 
-                            (String(searchText).trim() !== '')  
-                            ? ((String(item.Title).indexOf(searchText)>-1) || (String(item.Description).indexOf(searchText)>-1))
-                            : true  //getFilterQuery(item)
-                              //:(dateFilter!==null)
-                              // ? String(item.DateDue).substring(0, 10) === String(dateFilter)
-                              //: true
-                        )
-                        .map((item, index) => 
-                        (
-                          <ListDataItem   index={index}
-                                          itemObject={item}
-                                          selectedIndex={selectedIndex}
-                                          selectedItem={selectedItem}
-                                          onSelectedItem={handleChangeSelectItem}
-                                          onSaveData={onSaveData}
-                                          key={index} >
-                              {item.Description}
-                          </ListDataItem>
-                        ))
-            }
-            </ul>
-          </div>
-         
-          {/* Footer */}
-          <div style={{display: 'flex', flexDirection: 'row', gap: '10px', justifyContent: 'space-between', width: '33.7vw', marginRight: '30px', fontSize: '22px'}}>
-            <label style={{direction: 'rtl', textAlign: 'right'}}>
-                <span style={{color: 'black'}}>מס׳ פריטים:</span>  
-                &nbsp;
-                <span style={{color: 'yellow', fontWeight: '500px'}}>
-                                  {sortedProducts
-                                                .filter((item) => 
-                                                  (String(searchText).trim() !== '')  
-                                                  ? ((String(item.Title).indexOf(searchText)>-1) || (String(item.Description).indexOf(searchText)>-1))
-                                                  : true
-                                                ).length}
-                </span>
-            </label>
-            {/* &nbsp;&nbsp; */}
-            <label style={{direction: 'rtl', textAlign: 'right'}}>
-                <span style={{color: 'black'}}>ממויין ע״פ: </span>  
-                &nbsp;
-                <span style={{color: 'white', fontWeight: '500px'}}>{sortByDesc}</span>  
-                {/* <span style={{color: 'white', fontWeight: '700px'}}>{(currentFilterStatusValue.findIndex((item) => item.value === 98) === -1 ? 'עם ארכיון' : 'ללא ארכיון')}</span>   */}
-            </label>
-             <button type='button' style={{height: '26px', backgroundColor: filterPanelBackcolor, color: filterPanelForeColor}} onClick={(e) => handleShowSortPanel()}>שינויי מיון</button>
-          </div>
-        </div>
 
-        
+        { isShowGrid && gridData }
+
+
+        {/* List of items */}  
+        { !isShowGrid &&
+              <div style={{display: 'flex', flexDirection: 'column', gap: '10px', width: '34.0vw'}}>
+                
+                {/* List of item */}
+                <div className="accordion" style={{}}>
+                  <ul className='list_menu' key="friend-list">
+                  {
+                    sortedProducts
+                              .filter((item) => 
+                                  (String(searchText).trim() !== '')  
+                                  ? ((String(item.Title).indexOf(searchText)>-1) || (String(item.Description).indexOf(searchText)>-1))
+                                  : true
+                              )
+                              .map((item, index) => 
+                              (
+                                <ListDataItem   index={index}
+                                                itemObject={item}
+                                                selectedIndex={selectedIndex}
+                                                selectedItem={selectedItem}
+                                                onSelectedItem={handleChangeSelectListItem}
+                                                onSaveData={onSaveData}
+                                                key={index} >
+                                    {item.Description}
+                                </ListDataItem>
+                              ))
+                  }
+                  </ul>
+                </div>
+              
+                {/* Footer */}
+                <div style={{display: 'flex', flexDirection: 'row', gap: '10px', justifyContent: 'space-between', width: '33.7vw', marginRight: '30px', fontSize: '22px'}}>
+                  <label style={{direction: 'rtl', textAlign: 'right'}}>
+                      <span style={{color: 'black'}}>מס׳ פריטים:</span>  
+                      &nbsp;
+                      <span style={{color: 'yellow', fontWeight: '500px'}}>
+                                        {sortedProducts
+                                                      .filter((item) => 
+                                                        (String(searchText).trim() !== '')  
+                                                        ? ((String(item.Title).indexOf(searchText)>-1) || (String(item.Description).indexOf(searchText)>-1))
+                                                        : true
+                                                      ).length}
+                      </span>
+                  </label>
+                  {/* &nbsp;&nbsp; */}
+                  <label style={{direction: 'rtl', textAlign: 'right'}}>
+                      <span style={{color: 'black'}}>ממויין ע״פ: </span>  
+                      &nbsp;
+                      <span style={{color: 'white', fontWeight: '500px'}}>{sortByDesc}</span>  
+                      {/* <span style={{color: 'white', fontWeight: '700px'}}>{(currentFilterStatusValue.findIndex((item) => item.value === 98) === -1 ? 'עם ארכיון' : 'ללא ארכיון')}</span>   */}
+                  </label>
+                  <button type='button' style={{height: '27px', backgroundColor: filterPanelBackcolor, color: filterPanelForeColor}} onClick={(e) => handleShowSortPanel()}>שינויי מיון</button>
+                </div>
+              </div>
+        }
 
       </div>
       
@@ -1668,7 +1806,8 @@ function ListData({data, selectedItem, onSelectedItem, onSaveData})
 function ListDataItem({index, selectedIndex, itemObject, selectedItem, onSelectedItem, onSaveData, children})  
 {
   const [isOpen, setIsOpen] = useState(false);
- 
+  // const choosenObjectBackColor = "rgba(69, 69, 69, 0.65)";         //var(--color-panel_5);
+  // const choosenObjectForeColor = "#fefeff";
  
  
   const isSelected = (selectedItem?.NoteID === itemObject.NoteID); 
@@ -1694,34 +1833,34 @@ function ListDataItem({index, selectedIndex, itemObject, selectedItem, onSelecte
   }
 
 
-  async function handleBackColor()
-  { 
-    var cardBackColor = itemObject.CardBackColor;
-    if (cardBackColor==='')
-    {
-      cardBackColor = Globals.getColorByListType(itemObject.ListTypeID);
-    }
-    else
-    {
-      cardBackColor = '';
-    }
+  // async function handleBackColor()
+  // { 
+  //   var cardBackColor = itemObject.CardBackColor;
+  //   if (cardBackColor==='')
+  //   {
+  //     cardBackColor = Globals.getColorByListType(itemObject.ListTypeID);
+  //   }
+  //   else
+  //   {
+  //     cardBackColor = '';
+  //   }
     
-    const values = { CardBackColor: cardBackColor };
+  //   const values = { CardBackColor: cardBackColor };
     
-    /** TODO: */
-    const result = false;   //await FirebaseHandle.UpdateField("TBL_Notes", itemObject.FirebaseID, values);
+  //   /** TODO: */
+  //   const result = false;   //await FirebaseHandle.UpdateField("TBL_Notes", itemObject.FirebaseID, values);
           
-    if (result)
-    {
-      const index = dataNotes.findIndex(task => task.NoteID === itemObject.NoteID);
-      const newArray = [...dataNotes];
-      newArray[index] = {...itemObject, ...values}; 
-      dataNotes = newArray;
-      /// Refresh Note data table
-      await onSaveData(itemObject, false);
-    }
+  //   if (result)
+  //   {
+  //     const index = dataNotes.findIndex(task => task.NoteID === itemObject.NoteID);
+  //     const newArray = [...dataNotes];
+  //     newArray[index] = {...itemObject, ...values}; 
+  //     dataNotes = newArray;
+  //     /// Refresh Note data table
+  //     await onSaveData(itemObject, false);
+  //   }
     
-  }
+  // }
 
 
 
@@ -1735,29 +1874,36 @@ function ListDataItem({index, selectedIndex, itemObject, selectedItem, onSelecte
         onClick={() => onSelectedItem(itemObject, index)}>
         {/* onDoubleClick={handleBackColor} > */}
 
-        <div style={{width: '100%', display: 'flex', flexDirection: 'column', gap: '0px', justifyContent: 'space-between'}}>
+        <div style={{width: '100%', display: 'flex', flexDirection: 'column', gap: '0px', justifyContent: 'space-between'/* , backgroundColor: (isSelected ? choosenObjectBackColor : 'transparent' )*/}}>
 
           <div style={{display: 'flex', flexDirection: 'row', gap: '10px'}}>
             <p className='number'>{(index < 9) ? `0${index+1}` : index+1}</p>
+            
             <div style={{width: '100%', display: 'flex', flexDirection: 'row', gap: '0px', justifyContent: 'space-between'}}>
-              <p className='title' style={{textDecoration: (itemObject.StatusID===statusesEn.Done_partially || itemObject.StatusID===statusesEn.Done) ? 'line-through' : 'none'}}>{itemObject.Title}</p>        
+              <p className='title' style={{textDecoration: (itemObject.StatusID===statusesEn.Done_partially || itemObject.StatusID===statusesEn.Done) ? 'line-through' : 'none'}}>{itemObject.Title}</p> 
+                                           {/* color: (isSelected ? choosenObjectForeColor : null) */}
               { children !== '' &&
-                    <button type="button" style={{width: '25px', height: '15px', backgroundColor: '#ffffffc8'}} className='icon' 
-                                                      onClick={(e) => 
-                                                      {
-                                                        e.stopPropagation();
-                                                        setIsOpen(!isOpen);
-                                                      }}>
-                        { isOpen ? '-' : '+' }
-                    </button>
+                  <button type="button" style={{width: '25px', height: '15px', backgroundColor: '#ffffffc8'}} className='icon' 
+                                                    onClick={(e) => 
+                                                    {
+                                                      e.stopPropagation();
+                                                      setIsOpen(!isOpen);
+                                                    }}>
+                      { isOpen ? '-' : '+' }
+                  </button>
               }
             </div>
           </div>
-          <p style={{ fontSize: '16px', color: color, textAlign: 'right', direction: 'rtl', paddingRight: '36px', paddingBottom: ((itemObject.DateDue!=='') ? '0px' : '18px')}}>
-          {
-            ((itemObject.DateDue!=='') ? Globals.dateSetFormatHebrew(itemObject.DateDue) + ' - ' + Globals.getRelativeDayTitle(itemObject.DateDue) : '' ) 
-          }
-          <span style={{color: '#312ece' /* Globals.getColorByListType(itemObject.ListTypeID) */, fontWeight: '600'}}>{", " + listTypeDesc}</span>
+
+          
+          <p style={{fontSize: '16px', textAlign: 'right', direction: 'rtl', paddingRight: '36px', 
+                     paddingBottom: ((itemObject.DateDue!=='') ? '0px' : '18px'), 
+                     /* backgroundColor: (isSelected ? choosenObjectBackColor : 'transparent'), */
+                     color: color /* (isSelected ? choosenObjectForeColor : 'transparent') */ }}>
+            {
+              ((itemObject.DateDue!=='') ? Globals.dateSetFormatHebrew(itemObject.DateDue) + ' - ' + Globals.getRelativeDayTitle(itemObject.DateDue) : '' ) 
+            }
+            <span style={{color: '#312ece', fontWeight: '500'}}>{", " + listTypeDesc}</span>
           </p>
           
         </div> 
@@ -1866,8 +2012,9 @@ function NoteScreen({ selectedItem, onSelectedItem, onSaveData, onSaveLookup })
     
     const comboStyles = {      /* StylesConfig<ColourOption, true> */
 
-      control: (styles) => ({ ...styles, backgroundColor: 'rgb(254, 254, 255)', height: '30px', minWidth: '220px', color: 'blue', fontSize: '27px', textAlign: 'right', direction: 'rtl' }),
-      option: (styles, { data, isDisabled, isFocused, isSelected }) => {
+      control: (styles) => ({ ...styles, backgroundColor: 'rgb(254, 254, 255)', height: '30px', minWidth: '220px', color: 'blue', fontSize: '27px', textAlign: 'right', fontWeight: '500', direction: 'rtl' }),
+      option: (styles, { data, isDisabled, isFocused, isSelected }) => 
+      {
         const color = '#7a769e';
         return {
           ...styles, /* backgroundColor: 'red', */ fontSize: '21px'/* , height: '30px' */,
@@ -2377,11 +2524,11 @@ function NoteScreen({ selectedItem, onSelectedItem, onSaveData, onSaveLookup })
           <div className='div_items_fields'>
 
             <div className='div_items_fields1'>
-              <input    id='txtTitle' name='txtTitle' type='text' autoFocus='true' 
-                        value={title} 
-                        placeholder='הקלד כותרת'  
-                        style={{/* fontFamily: 'Verdana, sans-serif', */ fontSize: '23px', fontWeight: '500.99'}}  
-                        onChange={(e) => setTitle(e.target.value)}/>
+            <input  id='txtTitle' type='text' autoFocus='true' 
+                    value={title} 
+                    placeholder='הקלד כותרת'  
+                    style={{/* fontFamily: 'Verdana, sans-serif', */ fontSize: '22px', fontWeight: '500.99'}}  
+                    onChange={(e) => setTitle(e.target.value)}/>
 
               <textarea id='txtDesc'  name='txtDesc'  
                         value={desc}  
@@ -2950,7 +3097,7 @@ function NoteChild()
 
 // function ShowSubLines({ itemObject, subTaskList /* , onDeleteSubTask */ })
 // {
-//   const [subObjectsList, setSubObjectsList] = useState(subTaskList);
+//   const [subObjectsList, setSubObjectsList] = useState(subTaskLiwst);
 
 
   

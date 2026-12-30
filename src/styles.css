@@ -179,18 +179,18 @@ input, select, textarea {
   background-color: transparent;
   /* color: '#000'; */
   /* background-color: var(--color-panel_5); */
-  border: 2px solid #212020;       /*  rgb(233, 235, 238) */
+  border: 2px solid #2e2d2d;   /* rgb(233, 235, 238)*/
   display: flex;
   flex-direction: column;
   width: 33.7vw;
-  height: 72.7vh;
+  height: 71.4vh;
   /* font-family:Verdana, Geneva, Tahoma, sans-serif; */
   /* margin-top: 60px;*/
   margin-right: 30px;
   padding-top: 10px;
   padding-bottom: 10px;
-  padding-right: 10px;
-  padding-left: 10px;
+  padding-right: 5px;
+  padding-left: 5px;
   overflow: auto;
   text-align: right;
   direction: rtl;
@@ -233,14 +233,14 @@ input, select, textarea {
 }
 
 .list_item {
+  background-color: rgba(240, 240, 240, 1.0);
   /* box-shadow: 7px 6px 10px rgba(177, 177, 182, 0.6);; */
   /* background-color: var(--color-panel_5); */
-  background-color: rgba(240, 240, 240, 1.0);
   /* background-image: linear-gradient(45deg,var(--color-medium) 5%, rgba(247, 247, 240, 1) 95%); */
   /*background-image: linear-gradient(45deg,rgba(142, 64, 194, 1) 7%, rgba(247, 247, 240, 1) 92%);*/
   /* color:#f4f1ee; */
   color : '#3f3d3d';
-  padding: 5px 10px;
+  padding: 5px 5px;
   margin-bottom: 3px;      /* The space between cards */
   /* display: grid; */
   /* grid-template-columns: 5% 1fr 5%; 
@@ -273,7 +273,7 @@ input, select, textarea {
   text-align: right;
   direction: rtl;
   height: 300px;
-  width: 655px;
+  width: 31.7vw;
   text-wrap: 'pretty';
   overflow-wrap: 'break-word';
   white-space: 'pre-wrap';
@@ -303,9 +303,9 @@ input, select, textarea {
   box-shadow: 9px 9px 10px rgba(90, 90, 94, 0.6);
   background-color: var(--color-panel_5);
   border: 1px solid rgb(233, 235, 238);
-  top: 19.4vh;
+  top: 20.7vh;
   right: 37.0vw;
-  height: 76.3vh;
+  height: 74.8vh;
   width: 55.0vw;
   /* width: 33.7vw; */
   /* height: 870px; */

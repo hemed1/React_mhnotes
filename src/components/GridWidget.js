@@ -15,7 +15,7 @@ export var f_grid_mode = 0;
 
 export function GridWidget( {data, title, tableName, arrayColumns, 
                             top, left, width, height,
-                            onSaveFuncName, isWithSearch = true, isCanDelete = true, backgroundColor = '#454545b3'} )     /*  'transparent'*/
+                            onSaveFuncName, onChooseRowFuncName, isWithSearch = true, isCanDelete = true, backgroundColor = '#454545b3'} )     /*  'transparent'*/
 {
    const [dataItems, setDataItems] = useState(data);
    const [selectedRowIndex, setSelectedRowIndex] = useState(0);
@@ -40,7 +40,6 @@ export function GridWidget( {data, title, tableName, arrayColumns,
    /// First time after change item
    if (f_grid_mode === 0)
    {
-      //sortFieldName = arrayColumns[0].fieldName;
       setSortFieldName(arrayColumns[0].fieldName);
       itemsToSave = [];
       f_grid_mode = 1;
@@ -230,7 +229,14 @@ export function GridWidget( {data, title, tableName, arrayColumns,
          };
 
 
-
+   function handleChooseRecord()
+   {
+         if (onChooseRowFuncName)
+         {
+            f_grid_mode = 2;
+            onChooseRowFuncName(sortedProducts[selectedRowIndex], tableName);
+         }
+   }
 
   async function handleSaveChanges()
   {
@@ -383,22 +389,37 @@ export function GridWidget( {data, title, tableName, arrayColumns,
 
   return (
 
-    <form className="page-container" style={{marginRight:'25px', marginLeft:'25px', top: top, /* left: left, */ maxWidth: width, backgroundColor: backgroundColor}}>
+    <form className="page-container" style={{marginRight:'30px', marginLeft:'25px', top: top, /* left: left, */ maxWidth: width, backgroundColor: backgroundColor}}>
       
       <h3 style={{textAlign: 'center', color: 'white'}}>{title}</h3>
 
-      <div style={{display: 'flex', flexDirection: 'row', justifyContent: 'flex-start', gap: '15px', paddingLeft: '10px', paddingRight: '5px', paddingTop: '10px'}}>
-         <button type="button" onClick={handleSaveChanges} disabled={(!isEditMode && itemsToSave.length>0) ? false : true} style={{width: '70px', display: 'flex', padding: '5px 10px', backgroundColor: 'blue' ,  color: 'white', border: 'none', borderRadius: '4px'}} title="שמירת שינויים" >
-            שמירה
-         </button>
-         <button type="button" id="btnEdit" onClick={handleEndEdit} style={{display: 'flex', padding: '5px 10px', backgroundColor: 'green', color: 'white', border: 'none', borderRadius: '4px'}} title="עריכה" >
-               שינוי
-         </button>
-         {isCanDelete && 
-            <button type="button" onClick={(e) => handleDeleteRecord()} style={{width: '70px', display: 'flex', padding: '5px 10px', backgroundColor: 'red', color: 'white', border: 'none', borderRadius: '4px'}} title="מחיקה" >
-               מחיקה
+      {/* Button */}
+      <div style={{display: 'flex', flexDirection: 'row', justifyContent: 'space-between', gap: '15px', paddingLeft: '10px', paddingRight: '5px', paddingTop: '1px'}}>
+         
+         <div style={{display: 'flex', flexDirection: 'row', gap: '10px'}}>
+            <button type="button" onClick={handleSaveChanges} disabled={(!isEditMode && itemsToSave.length>0) ? false : true} style={{width: '70px', display: 'flex', padding: '5px 10px', backgroundColor: 'blue' ,  color: 'white', border: 'none', borderRadius: '4px'}} title="שמירת שינויים" >
+               שמירה
             </button>
-         }
+            <button type="button" id="btnEdit" onClick={handleEndEdit} style={{display: 'flex', padding: '5px 10px', backgroundColor: 'green', color: 'white', border: 'none', borderRadius: '4px'}} title="עריכה" >
+                  שינוי
+            </button>
+            {isCanDelete && 
+               <button type="button" onClick={(e) => handleDeleteRecord()} style={{width: '70px', display: 'flex', padding: '5px 10px', backgroundColor: 'red', color: 'white', border: 'none', borderRadius: '4px'}} title="מחיקה" >
+                  מחיקה
+               </button>
+            }
+         </div>
+
+         {(!dataItems || dataItems.length===0) && <p style={{width: '100%', color: 'yellow', textAlign: 'left', alignContent: 'center'}}>אין נתונים להצגה</p>}
+         {(dataItems && dataItems.length>0) && <p style={{width: '100%', color: 'yellow', textAlign: 'left', alignContent: 'center', fontSize: '21px', fontWeight: '500'}}>{`${dataItems.length} רשומות`}</p>}
+
+         {onChooseRowFuncName && 
+            <button  type="button" onClick={handleChooseRecord} 
+                     style={{/* width: '70px',  */display: 'flex', marginRight: '5px', padding: '5px 10px', backgroundColor: '#fff', color: 'black', border: 'none', borderRadius: '4px'}} 
+                     title="בחירקת שורה" >
+             בחירה     
+            </button>
+         }        
 
       </div>
      
@@ -429,7 +450,7 @@ export function GridWidget( {data, title, tableName, arrayColumns,
          <table  style={{tableLayout: 'fixed', borderCollapse: 'collapse'}}>   
             
             {/* // Headers Caption */}
-            <thead style={{position: 'sticky', top: '0' , zIndex: '3', textAlign: 'center'}}>
+            <thead style={{position: 'sticky', top: '0' /* , zIndex: '3' */, textAlign: 'center'}}>
                <tr className='grid-headers'>
                   {arrayColumns.map((col , index) => 
                   (
@@ -508,7 +529,6 @@ export function GridWidget( {data, title, tableName, arrayColumns,
 
          </table> 
 
-         
       </div>
 
 

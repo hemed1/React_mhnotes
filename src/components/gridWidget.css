@@ -27,7 +27,7 @@ body {
   border-radius: 7px;
   gap: 12px;
   /* background-color: #e6e4e4; */
-  padding: 20px;
+  padding: 10px 10px;
   width: 100%;
   max-height: 950px;
   margin: 0 auto;
@@ -47,7 +47,6 @@ body {
   scrollbar-width: auto;          /* For Firefox */
   /* max-width: 2040px; */
   max-height: 850px;
-  z-index: 5;
 }
 
 .grid-headers{
